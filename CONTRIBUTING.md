@@ -1,4 +1,4 @@
-# Contributing to atHome
+# Contributing to Home
 
 ## Setup and gates
 

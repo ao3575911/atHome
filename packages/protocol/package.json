@@ -1,7 +1,7 @@
 {
   "name": "@ao3575911/protocol",
   "version": "0.4.0",
-  "description": "atHome protocol primitives: Ed25519 identity manifests, capability tokens, signed requests, revocation and registry storage.",
+  "description": "Home protocol primitives: Ed25519 identity manifests, capability tokens, signed requests, revocation and registry storage.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "repository": {
@@ -12,7 +12,7 @@
   "homepage": "https://github.com/ao3575911/atHome#readme",
   "bugs": "https://github.com/ao3575911/atHome/issues",
   "keywords": [
-    "athome",
+    "home",
     "agent-identity",
     "ed25519",
     "capability-tokens",

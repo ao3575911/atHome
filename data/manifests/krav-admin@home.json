@@ -1,11 +1,11 @@
 {
-  "id": "krav-admin@atHome",
+  "id": "krav-admin@home",
   "version": "1.0.0",
   "publicKeys": [
     {
       "id": "root",
       "type": "ed25519",
-      "publicKey": "MCowBQYDK2VwAyEAYXmLaP/JljCCoInk8PZF0RMl+9jJZeWpfFdviRmXmzc=",
+      "publicKey": "MCowBQYDK2VwAyEAlPJBF8bquKsewFdMV6n86/31tI+GBYADru4j+QCCyFM=",
       "purpose": "root",
       "status": "active",
       "createdAt": "2026-05-11T09:31:27.614Z"
@@ -16,5 +16,5 @@
   "claims": [],
   "updatedAt": "2026-05-11T09:31:27.614Z",
   "signatureKeyId": "root",
-  "signature": "b+b2osMSx4AKrypCgAqAFIP+IhRD39sOCF+NqOj2/8UgHlLgkAyOPHN4I9x1RkFaEaweeoK+yt7BdCNT/JSkBw=="
+  "signature": "KUewzPMo88csMQxUNJD/DWXTaeIlEtk+MH2SGFCHtJ2I5Alh/svWAM3d+ZkwbWOlodP/cqaWbJeOwCJClPr6CA=="
 }

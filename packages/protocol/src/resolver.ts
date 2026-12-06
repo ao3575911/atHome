@@ -12,11 +12,11 @@ export function inferRootIdentityId(name: string): string {
     throw new Error(`Invalid identity name: ${name}`);
   }
 
-  if (ownerPart === "atHome") {
+  if (ownerPart === "home") {
     return name;
   }
 
-  return `${ownerPart}@atHome`;
+  return `${ownerPart}@home`;
 }
 
 function findRelevantPublicKey(

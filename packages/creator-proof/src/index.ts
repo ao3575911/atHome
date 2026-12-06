@@ -4,7 +4,7 @@ import {
   type IdentitySigner,
   type SignatureEnvelope,
   verifyA1Signature,
-} from "@athome/identity-core";
+} from "@home/identity-core";
 import type { AuthorizationPolicyHook } from "@ao3575911/protocol";
 import { z } from "zod";
 

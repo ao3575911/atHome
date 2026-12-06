@@ -6,11 +6,11 @@ import {
   createCreatorProofDraft,
   createCreatorProofPolicy,
   signCreatorProof,
-} from "@athome/creator-proof";
+} from "@home/creator-proof";
 import {
   createEd25519Signer,
   type IdentityKeyMaterial,
-} from "@athome/identity-core";
+} from "@home/identity-core";
 import { IdentityRegistry, LocalJsonStore } from "../src/index.js";
 
 describe("A1 identity and trust flow", () => {
@@ -19,20 +19,20 @@ describe("A1 identity and trust flow", () => {
     const registry = new IdentityRegistry(new LocalJsonStore(dir));
 
     try {
-      const { rootKey } = await registry.createIdentity("creator@atHome");
-      const agent = await registry.registerAgent("creator@atHome", {
+      const { rootKey } = await registry.createIdentity("creator@home");
+      const agent = await registry.registerAgent("creator@home", {
         id: "agent@creator",
         allowedCapabilities: ["email:draft"],
         deniedCapabilities: [],
       });
-      const token = await registry.issueCapabilityToken("creator@atHome", {
+      const token = await registry.issueCapabilityToken("creator@home", {
         subject: agent.agent.id,
         permissions: ["email:draft"],
         ttlSeconds: 3600,
       });
-      const request = await registry.signRequest("creator@atHome", {
+      const request = await registry.signRequest("creator@home", {
         actor: agent.agent.id,
-        issuer: "creator@atHome",
+        issuer: "creator@home",
         capabilityToken: token,
         method: "POST",
         path: "/emails/draft",
@@ -51,7 +51,7 @@ describe("A1 identity and trust flow", () => {
         createCreatorProofDraft({
           version: "a1",
           id: "creator-proof-1",
-          issuer: "creator@atHome",
+          issuer: "creator@home",
           subject: agent.agent.id,
           claims: [{ type: "creator.control", value: true }],
           issuedAt: new Date().toISOString(),
@@ -63,11 +63,11 @@ describe("A1 identity and trust flow", () => {
         }),
       );
       const policy = createCreatorProofPolicy({
-        trustAnchors: [{ issuer: "creator@atHome", key: signingKey }],
+        trustAnchors: [{ issuer: "creator@home", key: signingKey }],
       });
 
       await expect(
-        registry.verifyRequest("creator@atHome", request, {
+        registry.verifyRequest("creator@home", request, {
           body: { subject: "A1", message: "Proof-aware routing" },
           policyHooks: [policy],
         }),
@@ -77,34 +77,34 @@ describe("A1 identity and trust flow", () => {
       });
 
       await expect(
-        registry.verifyRequest("creator@atHome", request, {
+        registry.verifyRequest("creator@home", request, {
           body: { subject: "A1", message: "Proof-aware routing" },
           policyHooks: [policy],
           policyContext: { creatorProof: proof },
         }),
       ).resolves.toMatchObject({ ok: true });
 
-      await registry.createIdentity("other@atHome");
-      const otherAgent = await registry.registerAgent("other@atHome", {
+      await registry.createIdentity("other@home");
+      const otherAgent = await registry.registerAgent("other@home", {
         id: agent.agent.id,
         allowedCapabilities: ["email:draft"],
         deniedCapabilities: [],
       });
-      const otherToken = await registry.issueCapabilityToken("other@atHome", {
+      const otherToken = await registry.issueCapabilityToken("other@home", {
         subject: otherAgent.agent.id,
         permissions: ["email:draft"],
         ttlSeconds: 3600,
       });
-      const otherRequest = await registry.signRequest("other@atHome", {
+      const otherRequest = await registry.signRequest("other@home", {
         actor: otherAgent.agent.id,
-        issuer: "other@atHome",
+        issuer: "other@home",
         capabilityToken: otherToken,
         method: "POST",
         path: "/emails/draft",
         body: { subject: "A1", message: "Proof-aware routing" },
       });
       await expect(
-        registry.verifyRequest("other@atHome", otherRequest, {
+        registry.verifyRequest("other@home", otherRequest, {
           body: { subject: "A1", message: "Proof-aware routing" },
           policyHooks: [policy],
           policyContext: { creatorProof: proof },

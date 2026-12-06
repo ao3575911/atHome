@@ -5,7 +5,7 @@ import type { ApiKey, Metric, NamespaceState, ServiceHealth } from "./types";
 export const namespaceExamples = [
   {
     label: "Personal",
-    value: "alex@atHome",
+    value: "alex@home",
     detail: "Portable identity for people and trusted agents.",
   },
   {
@@ -15,7 +15,7 @@ export const namespaceExamples = [
   },
   {
     label: "Application",
-    value: "vault.app@atHome",
+    value: "vault.app@home",
     detail: "Programmable identity for private apps and services.",
   },
 ];
@@ -29,7 +29,7 @@ export function getNamespaceState(value: string): NamespaceState {
     )
   )
     return "restricted";
-  if (["alex@atHome", "krav@atHome", "api@atHome"].includes(normalized))
+  if (["alex@home", "krav@home", "api@home"].includes(normalized))
     return "taken";
   if (normalized.includes("team") || normalized.includes("org"))
     return "reserved";
@@ -113,14 +113,14 @@ export const sdkCards = [
     name === "JavaScript"
       ? "pnpm add @ao3575911/sdk"
       : name === "Python"
-        ? "pip install athome"
+        ? "pip install home"
         : name === "Go"
-          ? "go get athome.dev/sdk"
+          ? "go get home.dev/sdk"
           : name === "PHP"
-            ? "composer require athome/sdk"
+            ? "composer require home/sdk"
             : name === ".NET"
-              ? "dotnet add package AtHome.SDK"
-              : "mvn install athome-sdk",
+              ? "dotnet add package Home.SDK"
+              : "mvn install home-sdk",
 }));
 
 export const opsMetrics: Metric[] = [
@@ -144,21 +144,21 @@ export const opsMetrics: Metric[] = [
 
 export const users = [
   {
-    user: "alex@atHome",
+    user: "alex@home",
     email: "alex@example.test",
     status: "healthy",
     namespaces: 3,
     lastSeen: "4 min ago",
   },
   {
-    user: "northstar@atHome",
+    user: "northstar@home",
     email: "ops@northstar.test",
     status: "restricted",
     namespaces: 18,
     lastSeen: "22 min ago",
   },
   {
-    user: "maya@atHome",
+    user: "maya@home",
     email: "maya@example.test",
     status: "healthy",
     namespaces: 1,
@@ -168,20 +168,20 @@ export const users = [
 
 export const namespaceModeration = [
   {
-    namespace: "trust-center@atHome",
+    namespace: "trust-center@home",
     owner: "platform-reserve",
     state: "reserved",
     risk: "Protected platform term",
   },
   {
-    namespace: "vault-login@atHome",
+    namespace: "vault-login@home",
     owner: "unknown",
     state: "restricted",
     risk: "Impersonation review",
   },
   {
     namespace: "northstar/team",
-    owner: "northstar@atHome",
+    owner: "northstar@home",
     state: "healthy",
     risk: "Low",
   },
@@ -192,21 +192,21 @@ export const auditLog = [
     time: "10:14:02",
     actor: "ops.krav",
     action: "rotated webhook signing key",
-    target: "northstar@atHome",
+    target: "northstar@home",
     severity: "healthy",
   },
   {
     time: "10:05:44",
     actor: "abuse.queue",
     action: "flagged namespace",
-    target: "vault-login@atHome",
+    target: "vault-login@home",
     severity: "investigating",
   },
   {
     time: "09:58:12",
     actor: "auth.service",
     action: "blocked credential replay",
-    target: "api@atHome",
+    target: "api@home",
     severity: "blocked",
   },
   {
@@ -221,21 +221,21 @@ export const auditLog = [
 export const abuseQueue = [
   {
     id: "abuse-1841",
-    namespace: "vault-login@atHome",
+    namespace: "vault-login@home",
     signal: "brand impersonation pattern",
     severity: "investigating",
     age: "16 min",
   },
   {
     id: "abuse-1839",
-    namespace: "promo-gift@atHome",
+    namespace: "promo-gift@home",
     signal: "phishing language in profile",
     severity: "blocked",
     age: "42 min",
   },
   {
     id: "abuse-1830",
-    namespace: "northstar-help@atHome",
+    namespace: "northstar-help@home",
     signal: "user report pending validation",
     severity: "restricted",
     age: "2 hr",

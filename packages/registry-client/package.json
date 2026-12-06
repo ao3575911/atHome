@@ -1,5 +1,5 @@
 {
-  "name": "@athome/registry-client",
+  "name": "@home/registry-client",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@athome/creator-proof": "0.1.0",
-    "@athome/identity-core": "0.1.0"
+    "@home/creator-proof": "0.1.0",
+    "@home/identity-core": "0.1.0"
   }
 }

@@ -2,11 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   createEd25519Signer,
   generateEd25519IdentityKey,
-} from "@athome/identity-core";
-import {
-  createCreatorProofDraft,
-  signCreatorProof,
-} from "@athome/creator-proof";
+} from "@home/identity-core";
+import { createCreatorProofDraft, signCreatorProof } from "@home/creator-proof";
 import { CreatorRegistryClient } from "../src/index.js";
 
 async function createProof() {
@@ -19,7 +16,7 @@ async function createProof() {
     createCreatorProofDraft({
       version: "a1",
       id: "proof-1",
-      issuer: "creator@atHome",
+      issuer: "creator@home",
       subject: "agent@creator",
       claims: [{ type: "creator.control", value: true }],
       issuedAt: "2026-01-01T00:00:00.000Z",
@@ -27,7 +24,7 @@ async function createProof() {
     }),
     createEd25519Signer({ keyId: key.id, privateKey }),
   );
-  return { proof, trustAnchors: [{ issuer: "creator@atHome", key }] };
+  return { proof, trustAnchors: [{ issuer: "creator@home", key }] };
 }
 
 describe("creator registry client", () => {

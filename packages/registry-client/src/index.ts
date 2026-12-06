@@ -3,8 +3,8 @@ import {
   type CreatorProof,
   type CreatorTrustAnchor,
   verifyCreatorProof,
-} from "@athome/creator-proof";
-import { isA1Timestamp } from "@athome/identity-core";
+} from "@home/creator-proof";
+import { isA1Timestamp } from "@home/identity-core";
 
 export type RegistryResolutionFailure =
   "not_found" | "unavailable" | "stale" | "untrusted" | "invalid_configuration";

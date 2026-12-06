@@ -1,0 +1,18 @@
+{
+  "id": "api@home",
+  "version": "1.0.0",
+  "publicKeys": [
+    {
+      "id": "root",
+      "type": "ed25519",
+      "publicKey": "MCowBQYDK2VwAyEAenfJbJaD8JrqIqv8sbasXZ7eUMkT2b/20qKLRie522I=",
+      "purpose": "root"
+    }
+  ],
+  "services": [],
+  "agents": [],
+  "claims": [],
+  "updatedAt": "2026-05-11T07:41:23.834Z",
+  "signatureKeyId": "root",
+  "signature": "Wf5xahXLtrurSWNSY6mY0RcMancseBEPkxMxfZSP3viL1VipRJkA/7nJjW3Pf2uoYg/ss41I7okswXuK7BMfDA=="
+}

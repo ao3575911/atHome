@@ -2,11 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   createEd25519Signer,
   generateEd25519IdentityKey,
-} from "@athome/identity-core";
-import {
-  createCreatorProofDraft,
-  signCreatorProof,
-} from "@athome/creator-proof";
+} from "@home/identity-core";
+import { createCreatorProofDraft, signCreatorProof } from "@home/creator-proof";
 import { runCli } from "../src/index.js";
 
 describe("A1 CLI", () => {
@@ -20,7 +17,7 @@ describe("A1 CLI", () => {
       [
         "identity",
         "init",
-        "alice@atHome",
+        "alice@home",
         "--public-key",
         key.publicKey,
         "--json",
@@ -34,14 +31,14 @@ describe("A1 CLI", () => {
     );
 
     expect(exitCode).toBe(0);
-    expect(output.join("")).toContain('"id": "alice@atHome"');
+    expect(output.join("")).toContain('"id": "alice@home"');
     expect(output.join("")).not.toContain("privateKey");
   });
 
   it("rejects a public key that cannot be used for Ed25519 verification", async () => {
     const errors: string[] = [];
     const exitCode = await runCli(
-      ["identity", "init", "alice@atHome", "--public-key", "not-base64"],
+      ["identity", "init", "alice@home", "--public-key", "not-base64"],
       {
         stdout: () => undefined,
         stderr: (message) => errors.push(message),
@@ -68,7 +65,7 @@ describe("A1 CLI", () => {
 
   it("accepts opaque identifiers in structured trust anchors", async () => {
     const { key, privateKey } = generateEd25519IdentityKey({
-      id: "urn:athome:root",
+      id: "urn:home:root",
       purpose: "root",
       createdAt: new Date("2026-01-01T00:00:00.000Z"),
     });
@@ -92,7 +89,7 @@ describe("A1 CLI", () => {
         "--trust-anchor",
         JSON.stringify({
           issuer: "did:example:alice",
-          keyId: "urn:athome:root",
+          keyId: "urn:home:root",
           publicKey: key.publicKey,
         }),
       ],

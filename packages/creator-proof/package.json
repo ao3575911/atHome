@@ -1,5 +1,5 @@
 {
-  "name": "@athome/creator-proof",
+  "name": "@home/creator-proof",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@athome/identity-core": "0.1.0",
+    "@home/identity-core": "0.1.0",
     "@ao3575911/protocol": "0.4.0",
     "zod": "^4.6.6"
   }

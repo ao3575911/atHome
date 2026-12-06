@@ -363,7 +363,7 @@ export function OpsWarning() {
 }
 
 export async function RegistryFreshnessPanel({
-  identityId = "krav@atHome",
+  identityId = "krav@home",
 }: {
   identityId?: string;
 }) {
