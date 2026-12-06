@@ -110,7 +110,7 @@ export function NamespaceChecker() {
             value={value}
             onChange={(e) => setValue(e.target.value)}
             aria-label="Namespace search"
-            placeholder="alex@atHome"
+            placeholder="alex@home"
           />
           <Button type="submit" disabled={loading}>
             {loading ? "Searching" : "Search"}
@@ -118,9 +118,7 @@ export function NamespaceChecker() {
         </form>
         <div className="rounded-2xl border border-border bg-muted/50 p-4">
           <div className="flex items-center justify-between gap-4">
-            <span className="font-mono text-sm">
-              {value || "newname@atHome"}
-            </span>
+            <span className="font-mono text-sm">{value || "newname@home"}</span>
             <Badge tone={state}>{state}</Badge>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">{message}</p>
@@ -263,7 +261,7 @@ export function ApiPreview() {
         </p>
       </div>
       <pre className="overflow-x-auto rounded-3xl bg-navy-950 p-6 text-sm leading-7 text-blue-50 shadow-soft">
-        <code>{`const profile = await athome.resolve("alex@atHome");\n\nconst grant = await athome.permissions.grant({\n  subject: "agent@alex",\n  permission: "email:draft",\n  audience: "inbox.app@atHome"\n});\n\nawait athome.verifyRequest(request, grant);`}</code>
+        <code>{`const profile = await home.resolve("alex@home");\n\nconst grant = await home.permissions.grant({\n  subject: "agent@alex",\n  permission: "email:draft",\n  audience: "inbox.app@home"\n});\n\nawait home.verifyRequest(request, grant);`}</code>
       </pre>
     </section>
   );

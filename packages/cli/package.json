@@ -1,5 +1,5 @@
 {
-  "name": "@athome/cli",
+  "name": "@home/cli",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,8 +10,8 @@
     "start": "tsx src/cli.ts"
   },
   "dependencies": {
-    "@athome/creator-proof": "0.1.0",
-    "@athome/identity-core": "0.1.0",
-    "@athome/registry-client": "0.1.0"
+    "@home/creator-proof": "0.1.0",
+    "@home/identity-core": "0.1.0",
+    "@home/registry-client": "0.1.0"
   }
 }

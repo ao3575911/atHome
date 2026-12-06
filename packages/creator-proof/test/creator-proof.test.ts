@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createEd25519Signer,
   generateEd25519IdentityKey,
-} from "@athome/identity-core";
+} from "@home/identity-core";
 import {
   createCreatorProofDraft,
   signCreatorProof,
@@ -21,7 +21,7 @@ describe("creator proofs", () => {
       createCreatorProofDraft({
         version: "a1",
         id: "proof-1",
-        issuer: "creator@atHome",
+        issuer: "creator@home",
         subject: "agent@creator",
         claims: [{ type: "creator.control", value: true }],
         issuedAt: "2026-01-01T00:00:00.000Z",
@@ -31,7 +31,7 @@ describe("creator proofs", () => {
       createEd25519Signer({ keyId: key.id, privateKey }),
     );
     const trusted = {
-      trustAnchors: [{ issuer: "creator@atHome", key }],
+      trustAnchors: [{ issuer: "creator@home", key }],
       now: new Date("2026-01-01T12:00:00.000Z"),
     };
 
@@ -53,7 +53,7 @@ describe("creator proofs", () => {
         proof,
         trustAnchors: [
           {
-            issuer: "creator@atHome",
+            issuer: "creator@home",
             key: { ...key, expiresAt: "2026-01-01T06:00:00.000Z" },
           },
         ],
@@ -87,7 +87,7 @@ describe("creator proofs", () => {
       createCreatorProofDraft({
         version: "a1",
         id: "proof-non-iso",
-        issuer: "creator@atHome",
+        issuer: "creator@home",
         subject: "agent@creator",
         claims: [{ type: "creator.control", value: true }],
         issuedAt: "01/02/2026",
@@ -107,7 +107,7 @@ describe("creator proofs", () => {
         createCreatorProofDraft({
           version: "a1",
           id: "proof-non-affirmative",
-          issuer: "creator@atHome",
+          issuer: "creator@home",
           subject: "agent@creator",
           claims: [{ type: "creator.control", value }],
           issuedAt: "2026-01-01T00:00:00.000Z",
@@ -119,7 +119,7 @@ describe("creator proofs", () => {
       expect(
         verifyCreatorProof({
           proof,
-          trustAnchors: [{ issuer: "creator@atHome", key }],
+          trustAnchors: [{ issuer: "creator@home", key }],
           now: new Date("2026-01-01T12:00:00.000Z"),
         }),
       ).toMatchObject({ ok: false, code: "creator_relationship_missing" });

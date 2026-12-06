@@ -19,7 +19,7 @@ import {
 } from "../src/index.js";
 import { PostgresRegistryBackend } from "../src/storage/postgres.js";
 
-async function seedIdentity(backend: RegistryBackend, id = "krav@atHome") {
+async function seedIdentity(backend: RegistryBackend, id = "krav@home") {
   const now = "2026-05-11T00:00:00.000Z";
   const rootKeys = generateEd25519KeyPair();
   const rootPublicKey = {
@@ -82,15 +82,13 @@ function runBackendParitySuite(
           rootPrivateKey.privateKey,
         );
 
-        const stored = await backend.appendEvent("krav@atHome", event);
-        expect(stored.identityId).toBe("krav@atHome");
+        const stored = await backend.appendEvent("krav@home", event);
+        expect(stored.identityId).toBe("krav@home");
 
-        const revocation = await backend.getRevocationState("krav@atHome");
+        const revocation = await backend.getRevocationState("krav@home");
         expect(revocation).not.toBeNull();
         expect(revocation!.revokedCapabilityTokens["token-123"]).toBeDefined();
-        expect(
-          (await backend.listEvents("krav@atHome"))[0]?.hash,
-        ).toBeDefined();
+        expect((await backend.listEvents("krav@home"))[0]?.hash).toBeDefined();
       } finally {
         await teardown();
       }
@@ -113,7 +111,7 @@ function runBackendParitySuite(
         );
 
         await expect(
-          backend.appendEvent("krav@atHome", {
+          backend.appendEvent("krav@home", {
             ...event,
             signature: "tampered",
           }),
@@ -139,7 +137,7 @@ function runBackendParitySuite(
           }),
           rootPrivateKey.privateKey,
         );
-        await backend.appendEvent("krav@atHome", firstEvent);
+        await backend.appendEvent("krav@home", firstEvent);
 
         const secondEvent = signRegistryEvent(
           createRegistryEventDraft({
@@ -154,7 +152,7 @@ function runBackendParitySuite(
         );
 
         await expect(
-          backend.appendEvent("krav@atHome", secondEvent),
+          backend.appendEvent("krav@home", secondEvent),
         ).rejects.toThrow(/previous hash/i);
       } finally {
         await teardown();
@@ -168,7 +166,7 @@ function runBackendParitySuite(
         const { rootPrivateKey } = await seedIdentity(backend);
 
         const event = await backend.appendEvent(
-          "krav@atHome",
+          "krav@home",
           signRegistryEvent(
             createRegistryEventDraft({
               type: "agent.revoked",
@@ -183,17 +181,17 @@ function runBackendParitySuite(
         );
 
         const receipt = await witness.issueReceipt(event, {
-          identityId: "krav@atHome",
+          identityId: "krav@home",
           logIndex: 0,
         });
         expect(await witness.verifyReceipt(event, receipt)).toMatchObject({
           ok: true,
         });
 
-        await backend.attachWitnessReceipt("krav@atHome", receipt);
+        await backend.attachWitnessReceipt("krav@home", receipt);
         expect(
-          (await backend.listWitnessReceipts("krav@atHome"))[0],
-        ).toMatchObject({ eventId: event.id, identityId: "krav@atHome" });
+          (await backend.listWitnessReceipts("krav@home"))[0],
+        ).toMatchObject({ eventId: event.id, identityId: "krav@home" });
       } finally {
         await teardown();
       }
@@ -206,7 +204,7 @@ function runBackendParitySuite(
         const { rootPrivateKey } = await seedIdentity(backend);
 
         const event = await backend.appendEvent(
-          "krav@atHome",
+          "krav@home",
           signRegistryEvent(
             createRegistryEventDraft({
               type: "token.revoked",
@@ -220,13 +218,13 @@ function runBackendParitySuite(
           ),
         );
 
-        const checkpoint = await backend.createCheckpoint("krav@atHome", {
+        const checkpoint = await backend.createCheckpoint("krav@home", {
           issuedAt: "2026-05-11T00:00:01.000Z",
           witnessKeyId: "witness-a",
         });
         const signedCheckpoint = await witness.issueCheckpoint(checkpoint);
         expect(checkpoint).toMatchObject({
-          identityId: "krav@atHome",
+          identityId: "krav@home",
           eventCount: 1,
           latestEventId: event.id,
           latestEventHash: event.hash,
@@ -235,9 +233,9 @@ function runBackendParitySuite(
           ok: true,
         });
 
-        const freshness = await backend.getFreshnessMetadata("krav@atHome");
+        const freshness = await backend.getFreshnessMetadata("krav@home");
         expect(freshness).toMatchObject({
-          identityId: "krav@atHome",
+          identityId: "krav@home",
           latestEventId: event.id,
           eventCount: 1,
         });
@@ -254,16 +252,16 @@ function runBackendParitySuite(
         });
         await seedIdentity(backend);
         await custody.provisionKey({
-          identityId: "krav@atHome",
+          identityId: "krav@home",
           keyId: "agent-key-1",
           purpose: "agent",
         });
         const record = await backend.readCustodyKeyRecord(
-          "krav@atHome",
+          "krav@home",
           "agent-key-1",
         );
         expect(record).toMatchObject({
-          identityId: "krav@atHome",
+          identityId: "krav@home",
           keyId: "agent-key-1",
           purpose: "agent",
           status: "active",
@@ -368,13 +366,13 @@ describe("registry backend events", () => {
       rootPrivateKey.privateKey,
     );
 
-    const stored = await backend.appendEvent("krav@atHome", event);
-    expect(stored.identityId).toBe("krav@atHome");
+    const stored = await backend.appendEvent("krav@home", event);
+    expect(stored.identityId).toBe("krav@home");
 
-    const revocation = await backend.getRevocationState("krav@atHome");
+    const revocation = await backend.getRevocationState("krav@home");
     expect(revocation).not.toBeNull();
     expect(revocation!.revokedCapabilityTokens["token-123"]).toBeDefined();
-    expect((await backend.listEvents("krav@atHome"))[0]?.hash).toBeDefined();
+    expect((await backend.listEvents("krav@home"))[0]?.hash).toBeDefined();
   });
 
   it("rejects an event with an invalid signature", async () => {
@@ -393,7 +391,7 @@ describe("registry backend events", () => {
     );
 
     await expect(
-      backend.appendEvent("krav@atHome", {
+      backend.appendEvent("krav@home", {
         ...event,
         signature: "tampered",
       }),
@@ -415,7 +413,7 @@ describe("registry backend events", () => {
       }),
       rootPrivateKey.privateKey,
     );
-    await backend.appendEvent("krav@atHome", firstEvent);
+    await backend.appendEvent("krav@home", firstEvent);
 
     const secondEvent = signRegistryEvent(
       createRegistryEventDraft({
@@ -429,9 +427,9 @@ describe("registry backend events", () => {
       rootPrivateKey.privateKey,
     );
 
-    await expect(
-      backend.appendEvent("krav@atHome", secondEvent),
-    ).rejects.toThrow(/previous hash/i);
+    await expect(backend.appendEvent("krav@home", secondEvent)).rejects.toThrow(
+      /previous hash/i,
+    );
   });
 });
 
@@ -442,7 +440,7 @@ describe("witness receipts", () => {
     const { rootPrivateKey } = await seedIdentity(backend);
 
     const event = await backend.appendEvent(
-      "krav@atHome",
+      "krav@home",
       signRegistryEvent(
         createRegistryEventDraft({
           type: "agent.revoked",
@@ -457,7 +455,7 @@ describe("witness receipts", () => {
     );
 
     const receipt = await witness.issueReceipt(event, {
-      identityId: "krav@atHome",
+      identityId: "krav@home",
       logIndex: 0,
     });
     expect(await witness.verifyReceipt(event, receipt)).toMatchObject({
@@ -473,13 +471,11 @@ describe("witness receipts", () => {
       code: "witness_receipt_invalid",
     });
 
-    await backend.attachWitnessReceipt("krav@atHome", receipt);
-    expect((await backend.listWitnessReceipts("krav@atHome"))[0]).toMatchObject(
-      {
-        eventId: event.id,
-        identityId: "krav@atHome",
-      },
-    );
+    await backend.attachWitnessReceipt("krav@home", receipt);
+    expect((await backend.listWitnessReceipts("krav@home"))[0]).toMatchObject({
+      eventId: event.id,
+      identityId: "krav@home",
+    });
   });
 });
 
@@ -490,7 +486,7 @@ describe("registry freshness and durable backend state", () => {
     const { rootPrivateKey } = await seedIdentity(backend);
 
     const event = await backend.appendEvent(
-      "krav@atHome",
+      "krav@home",
       signRegistryEvent(
         createRegistryEventDraft({
           type: "token.revoked",
@@ -504,13 +500,13 @@ describe("registry freshness and durable backend state", () => {
       ),
     );
 
-    const checkpoint = await backend.createCheckpoint("krav@atHome", {
+    const checkpoint = await backend.createCheckpoint("krav@home", {
       issuedAt: "2026-05-11T00:00:01.000Z",
       witnessKeyId: "witness-a",
     });
     const signedCheckpoint = await witness.issueCheckpoint(checkpoint);
     expect(checkpoint).toMatchObject({
-      identityId: "krav@atHome",
+      identityId: "krav@home",
       eventCount: 1,
       latestEventId: event.id,
       latestEventHash: event.hash,
@@ -529,9 +525,9 @@ describe("registry freshness and durable backend state", () => {
       code: "witness_receipt_invalid",
     });
 
-    const freshness = await backend.getFreshnessMetadata("krav@atHome");
+    const freshness = await backend.getFreshnessMetadata("krav@home");
     expect(freshness).toMatchObject({
-      identityId: "krav@atHome",
+      identityId: "krav@home",
       latestEventId: event.id,
       latestEventHash: event.hash,
       eventCount: 1,
@@ -548,7 +544,7 @@ describe("registry freshness and durable backend state", () => {
       const witness = createMemoryWitnessService();
       const { rootPrivateKey } = await seedIdentity(backend);
       const event = await backend.appendEvent(
-        "krav@atHome",
+        "krav@home",
         signRegistryEvent(
           createRegistryEventDraft({
             type: "key.revoked",
@@ -562,11 +558,11 @@ describe("registry freshness and durable backend state", () => {
         ),
       );
       const receipt = await witness.issueReceipt(event, {
-        identityId: "krav@atHome",
+        identityId: "krav@home",
         logIndex: 0,
       });
-      await backend.attachWitnessReceipt("krav@atHome", receipt);
-      const checkpoint = await backend.createCheckpoint("krav@atHome", {
+      await backend.attachWitnessReceipt("krav@home", receipt);
+      const checkpoint = await backend.createCheckpoint("krav@home", {
         issuedAt: "2026-05-11T00:00:01.000Z",
       });
 
@@ -574,28 +570,28 @@ describe("registry freshness and durable backend state", () => {
         recordStore: backend,
       });
       await custody.provisionKey({
-        identityId: "krav@atHome",
+        identityId: "krav@home",
         keyId: "hosted-root",
         purpose: "root",
       });
 
       const reopened = new LocalJsonStore(dir);
-      expect(await reopened.listWitnessReceipts("krav@atHome")).toMatchObject([
+      expect(await reopened.listWitnessReceipts("krav@home")).toMatchObject([
         { receiptId: receipt.receiptId, eventId: event.id },
       ]);
-      expect(await reopened.readCheckpoint("krav@atHome")).toMatchObject({
+      expect(await reopened.readCheckpoint("krav@home")).toMatchObject({
         checkpointId: checkpoint.checkpointId,
         latestEventId: event.id,
       });
       expect(
-        await reopened.readCustodyKeyRecord("krav@atHome", "hosted-root"),
+        await reopened.readCustodyKeyRecord("krav@home", "hosted-root"),
       ).toMatchObject({
-        identityId: "krav@atHome",
+        identityId: "krav@home",
         keyId: "hosted-root",
         provider: "local-dev",
         exportable: false,
       });
-      expect(await reopened.getFreshnessMetadata("krav@atHome")).toMatchObject({
+      expect(await reopened.getFreshnessMetadata("krav@home")).toMatchObject({
         latestEventId: event.id,
         witnessReceiptCount: 1,
         checkpoint: { checkpointId: checkpoint.checkpointId },
@@ -607,7 +603,7 @@ describe("registry freshness and durable backend state", () => {
 
   it("exports a Postgres adapter contract without pretending to be wired", async () => {
     const backend = createPostgresRegistryBackend({
-      connectionString: "postgres://registry.example/athome",
+      connectionString: "postgres://registry.example/home",
     });
 
     expect(backend.capabilities).toMatchObject({
@@ -627,7 +623,7 @@ describe("key custody provider", () => {
     const custody = createMemoryKeyCustodyProvider();
 
     const root = await custody.provisionKey({
-      identityId: "krav@atHome",
+      identityId: "krav@home",
       keyId: "root",
       purpose: "root",
     });
@@ -641,7 +637,7 @@ describe("key custody provider", () => {
 
     const payload = { hello: "world" };
     const signature = await custody.sign({
-      identityId: "krav@atHome",
+      identityId: "krav@home",
       keyId: "root",
       payload,
     });
@@ -650,7 +646,7 @@ describe("key custody provider", () => {
     );
 
     const rotated = await custody.rotateKey({
-      identityId: "krav@atHome",
+      identityId: "krav@home",
       keyId: "root",
       newKeyId: "root-2",
     });
@@ -666,7 +662,7 @@ describe("key custody provider", () => {
 
     await expect(
       custody.exportPrivateKey({
-        identityId: "krav@atHome",
+        identityId: "krav@home",
         keyId: "root",
       }),
     ).rejects.toThrow(/disabled/i);

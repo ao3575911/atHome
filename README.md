@@ -1,4 +1,4 @@
-# atHome
+# Home
 
 **Signed, scoped, revocable authority for AI agents, owned by the person they act for.**
 
@@ -6,7 +6,7 @@
 [![Release](https://img.shields.io/github/v/release/ao3575911/atHome?include_prereleases)](https://github.com/ao3575911/atHome/releases)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
-atHome is a local-first identity and routing protocol for human-owned AI agents, services, and delegated capabilities. Each person owns a signed root identity (for example `krav@atHome`), attaches services (`agent@krav`) and agents (`foreman@krav`), issues scoped capability tokens, and verifies signed requests before any service acts. Authority stays local, explicit, signed, and revocable.
+Home is a local-first identity and routing protocol for human-owned AI agents, services, and delegated capabilities. Each person owns a signed root identity (for example `krav@home`), attaches services (`agent@krav`) and agents (`foreman@krav`), issues scoped capability tokens, and verifies signed requests before any service acts. Authority stays local, explicit, signed, and revocable.
 
 ![An identity, an agent and a token; a service accepts one request and rejects a replay, a denied permission, a tampered body and a revoked token](docs/assets/tour.gif)
 
@@ -16,7 +16,7 @@ Project links: [Changelog](CHANGELOG.md) · [Security Policy](SECURITY.md) · [C
 
 ```text
  owner (root key)                agent                       service
- krav@atHome                     foreman@krav                any endpoint
+ krav@home                     foreman@krav                any endpoint
      │ signs manifest:               │                            │
      │ keys, agents, services        │                            │
      │ issues capability token ────► │                            │
@@ -34,9 +34,9 @@ A signed request is good exactly once, even under parallel delivery:
 
 ## Status
 
-The atHome protocol implementation (`packages/protocol`, `apps/api`, `packages/sdk`, `apps/web`) is the mature part of this repository and is suited to local development and protocol iteration. It is not a production distributed registry or production key-custody service.
+The Home protocol implementation (`packages/protocol`, `apps/api`, `packages/sdk`, `apps/web`) is the mature part of this repository and is suited to local development and protocol iteration. It is not a production distributed registry or production key-custody service.
 
-Not built yet: the KMS custody adapter is a skeleton (`packages/protocol/src/custody.ts`), and `@athome/cli` is private and unpublished. See the [Changelog](CHANGELOG.md) for what is released versus unreleased.
+Not built yet: the KMS custody adapter is a skeleton (`packages/protocol/src/custody.ts`), and `@home/cli` is private and unpublished. See the [Changelog](CHANGELOG.md) for what is released versus unreleased.
 
 The A1 packages listed below are **provisional contracts**. They are additive, do not replace `IdentityManifest` or `CapabilityToken`, and may change.
 
@@ -96,12 +96,12 @@ docs/ schemas/ examples/ scripts/
 
 ### Provisional A1 packages
 
-| Package                   | Purpose                                                        |
-| ------------------------- | -------------------------------------------------------------- |
-| `@athome/identity-core`   | A1 identity keys, canonical bytes, Ed25519 signing interfaces  |
-| `@athome/creator-proof`   | Local proof validation with trust-anchor and revocation checks |
-| `@athome/registry-client` | Typed remote lookup with explicit failure states               |
-| `@athome/cli`             | Public-key onboarding and proof/registry verification          |
+| Package                 | Purpose                                                        |
+| ----------------------- | -------------------------------------------------------------- |
+| `@home/identity-core`   | A1 identity keys, canonical bytes, Ed25519 signing interfaces  |
+| `@home/creator-proof`   | Local proof validation with trust-anchor and revocation checks |
+| `@home/registry-client` | Typed remote lookup with explicit failure states               |
+| `@home/cli`             | Public-key onboarding and proof/registry verification          |
 
 A1 trust is always anchored in caller-supplied local trust anchors; a registry response alone never establishes trust. See the [A1 migration guide](docs/migration/a1-identity-trust-consolidation.md), the [ADR](docs/adr/0001-a1-canonical-identity-signature-envelope.md), and `schemas/`.
 
@@ -109,7 +109,7 @@ A1 trust is always anchored in caller-supplied local trust anchors; a registry r
 
 - `POST /identities` is a local-development bootstrap path and is blocked in production.
 - Other mutating routes require a signed `X-Home-Authorization` header; the SDK provides signers (`createRootMutationSigner`, `createWebCryptoMutationSigner`, `createExternalMutationSigner`, `createPasskeyMutationSigner`).
-- `ATHOME_DEMO_PRIVATE_KEY_EXPORT=true` is for local demos only; startup fails if it is set with `NODE_ENV=production`.
+- `HOME_DEMO_PRIVATE_KEY_EXPORT=true` is for local demos only; startup fails if it is set with `NODE_ENV=production`.
 - Production must not return private keys; use passkeys/WebAuthn, client-side signing, KMS, HSM, or another reviewed custody boundary.
 - Demo private keys committed in early history are compromised; see [SECURITY.md](SECURITY.md).
 

@@ -1,7 +1,7 @@
 {
   "name": "@ao3575911/sdk",
   "version": "0.4.0",
-  "description": "Typed HTTP client for the atHome registry API, with root, WebCrypto, passkey and external mutation signers.",
+  "description": "Typed HTTP client for the Home registry API, with root, WebCrypto, passkey and external mutation signers.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "repository": {
@@ -12,7 +12,7 @@
   "homepage": "https://github.com/ao3575911/atHome#readme",
   "bugs": "https://github.com/ao3575911/atHome/issues",
   "keywords": [
-    "athome",
+    "home",
     "agent-identity",
     "ed25519",
     "capability-tokens",

@@ -35,7 +35,7 @@ describe("api app", () => {
       const create = await app.inject({
         method: "POST",
         url: "/identities",
-        payload: { id: "krav@atHome" },
+        payload: { id: "krav@home" },
       });
 
       expect(create.statusCode).toBe(201);
@@ -43,7 +43,7 @@ describe("api app", () => {
       const resolve = await app.inject({
         method: "POST",
         url: "/resolve",
-        payload: { name: "krav@atHome" },
+        payload: { name: "krav@home" },
       });
 
       expect(resolve.statusCode).toBe(200);
@@ -103,7 +103,7 @@ describe("namespace lifecycle", () => {
       const res = await app.inject({
         method: "POST",
         url: "/namespaces/reserve",
-        payload: { id: "alice@atHome" },
+        payload: { id: "alice@home" },
       });
 
       expect(res.statusCode).toBe(201);
@@ -113,7 +113,7 @@ describe("namespace lifecycle", () => {
         rootKeyId: string;
       };
       expect(body.ok).toBe(true);
-      expect(body.manifest.id).toBe("alice@atHome");
+      expect(body.manifest.id).toBe("alice@home");
       expect(body.rootKeyId).toBeDefined();
     } finally {
       await app.close();
@@ -129,13 +129,13 @@ describe("namespace lifecycle", () => {
       await app.inject({
         method: "POST",
         url: "/namespaces/reserve",
-        payload: { id: "bob@atHome" },
+        payload: { id: "bob@home" },
       });
 
       const duplicate = await app.inject({
         method: "POST",
         url: "/namespaces/reserve",
-        payload: { id: "bob@atHome" },
+        payload: { id: "bob@home" },
       });
 
       expect(duplicate.statusCode).toBe(409);
@@ -155,21 +155,21 @@ describe("namespace lifecycle", () => {
     const registry = new IdentityRegistry(store, custody);
 
     try {
-      const { rootKey } = await registry.createIdentity("carol@atHome");
+      const { rootKey } = await registry.createIdentity("carol@home");
 
       const suspendBody = { reason: "abuse review" };
       const suspendAuth = createMutationAuthorization({
-        issuer: "carol@atHome",
+        issuer: "carol@home",
         signatureKeyId: rootKey.id,
         method: "POST",
-        path: "/namespaces/carol@atHome/suspend",
+        path: "/namespaces/carol@home/suspend",
         body: suspendBody,
         privateKey: rootKey.privateKey,
       });
 
       const suspend = await app.inject({
         method: "POST",
-        url: "/namespaces/carol@atHome/suspend",
+        url: "/namespaces/carol@home/suspend",
         headers: mutationHeader(suspendAuth),
         payload: suspendBody,
       });
@@ -177,21 +177,21 @@ describe("namespace lifecycle", () => {
       const suspendedManifest = (
         suspend.json() as { ok: true; manifest: { id: string } }
       ).manifest;
-      expect(suspendedManifest.id).toBe("carol@atHome");
+      expect(suspendedManifest.id).toBe("carol@home");
 
       const restoreBody = { reason: "review complete" };
       const restoreAuth = createMutationAuthorization({
-        issuer: "carol@atHome",
+        issuer: "carol@home",
         signatureKeyId: rootKey.id,
         method: "POST",
-        path: "/namespaces/carol@atHome/restore",
+        path: "/namespaces/carol@home/restore",
         body: restoreBody,
         privateKey: rootKey.privateKey,
       });
 
       const restore = await app.inject({
         method: "POST",
-        url: "/namespaces/carol@atHome/restore",
+        url: "/namespaces/carol@home/restore",
         headers: mutationHeader(restoreAuth),
         payload: restoreBody,
       });
@@ -212,21 +212,21 @@ describe("namespace lifecycle", () => {
     const registry = new IdentityRegistry(store, custody);
 
     try {
-      const { rootKey } = await registry.createIdentity("dave@atHome");
+      const { rootKey } = await registry.createIdentity("dave@home");
 
       const transferBody = { reason: "ownership change" };
       const transferAuth = createMutationAuthorization({
-        issuer: "dave@atHome",
+        issuer: "dave@home",
         signatureKeyId: rootKey.id,
         method: "POST",
-        path: "/namespaces/dave@atHome/transfer",
+        path: "/namespaces/dave@home/transfer",
         body: transferBody,
         privateKey: rootKey.privateKey,
       });
 
       const res = await app.inject({
         method: "POST",
-        url: "/namespaces/dave@atHome/transfer",
+        url: "/namespaces/dave@home/transfer",
         headers: mutationHeader(transferAuth),
         payload: transferBody,
       });
@@ -255,21 +255,21 @@ describe("namespace lifecycle", () => {
     const registry = new IdentityRegistry(store, custody);
 
     try {
-      const { rootKey } = await registry.createIdentity("eve@atHome");
+      const { rootKey } = await registry.createIdentity("eve@home");
 
       const recoverBody = { reason: "lost root key" };
       const recoverAuth = createMutationAuthorization({
-        issuer: "eve@atHome",
+        issuer: "eve@home",
         signatureKeyId: rootKey.id,
         method: "POST",
-        path: "/namespaces/eve@atHome/recover",
+        path: "/namespaces/eve@home/recover",
         body: recoverBody,
         privateKey: rootKey.privateKey,
       });
 
       const res = await app.inject({
         method: "POST",
-        url: "/namespaces/eve@atHome/recover",
+        url: "/namespaces/eve@home/recover",
         headers: mutationHeader(recoverAuth),
         payload: recoverBody,
       });
@@ -294,11 +294,11 @@ describe("namespace lifecycle", () => {
     const registry = new IdentityRegistry(store);
 
     try {
-      await registry.createIdentity("frank@atHome");
+      await registry.createIdentity("frank@home");
 
       const res = await app.inject({
         method: "POST",
-        url: "/namespaces/frank@atHome/suspend",
+        url: "/namespaces/frank@home/suspend",
         payload: { reason: "no auth" },
       });
       expect(res.statusCode).toBe(401);

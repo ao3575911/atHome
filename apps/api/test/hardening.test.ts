@@ -102,7 +102,7 @@ describe("api hardening", () => {
       const response = await app.inject({
         method: "POST",
         url: "/identities",
-        payload: { id: "krav@atHome" },
+        payload: { id: "krav@home" },
       });
 
       expect(response.statusCode).toBe(201);
@@ -131,15 +131,15 @@ describe("api hardening", () => {
 
   it("never exports private keys even when the legacy env flag is present", async () => {
     const { dir, store } = await createTempStore();
-    const previousFlag = process.env["ATHOME_DEMO_PRIVATE_KEY_EXPORT"];
-    process.env["ATHOME_DEMO_PRIVATE_KEY_EXPORT"] = "true";
+    const previousFlag = process.env["HOME_DEMO_PRIVATE_KEY_EXPORT"];
+    process.env["HOME_DEMO_PRIVATE_KEY_EXPORT"] = "true";
     const app = buildApp(store);
 
     try {
       const response = await app.inject({
         method: "POST",
         url: "/identities",
-        payload: { id: "demo@atHome" },
+        payload: { id: "demo@home" },
       });
 
       expect(response.statusCode).toBe(201);
@@ -160,9 +160,9 @@ describe("api hardening", () => {
       expect(body.custody.guidance).toContain("client-side");
     } finally {
       if (previousFlag === undefined) {
-        delete process.env["ATHOME_DEMO_PRIVATE_KEY_EXPORT"];
+        delete process.env["HOME_DEMO_PRIVATE_KEY_EXPORT"];
       } else {
-        process.env["ATHOME_DEMO_PRIVATE_KEY_EXPORT"] = previousFlag;
+        process.env["HOME_DEMO_PRIVATE_KEY_EXPORT"] = previousFlag;
       }
       await app.close();
       await rm(dir, { recursive: true, force: true });
@@ -177,14 +177,14 @@ describe("api hardening", () => {
       const first = await app.inject({
         method: "POST",
         url: "/identities",
-        payload: { id: "krav@atHome" },
+        payload: { id: "krav@home" },
       });
       expect(first.statusCode).toBe(201);
 
       const second = await app.inject({
         method: "POST",
         url: "/identities",
-        payload: { id: "krav@atHome" },
+        payload: { id: "krav@home" },
       });
       expect(second.statusCode).toBe(409);
       expect(second.json()).toMatchObject({
@@ -209,7 +209,7 @@ describe("api hardening", () => {
       const response = await app.inject({
         method: "POST",
         url: "/identities",
-        payload: { id: "prod@atHome" },
+        payload: { id: "prod@home" },
       });
 
       expect(response.statusCode).toBe(403);
@@ -235,14 +235,14 @@ describe("api hardening", () => {
     const { dir, store } = await createTempStore();
     const previousNodeEnv = process.env["NODE_ENV"];
     const { registry } = createSharedRegistry(store);
-    await registry.createIdentity("prod-mutation@atHome");
+    await registry.createIdentity("prod-mutation@home");
     process.env["NODE_ENV"] = "production";
 
     try {
       const app = buildApp(store);
       const response = await app.inject({
         method: "POST",
-        url: "/identities/prod-mutation@atHome/services",
+        url: "/identities/prod-mutation@home/services",
         payload: {
           id: "agent@prod-mutation",
           type: "agent",
@@ -274,19 +274,19 @@ describe("api hardening", () => {
     const { app, custody, registry } = createSharedRegistry(store);
 
     try {
-      const { rootKey } = await registry.createIdentity("rotate-api@atHome");
+      const { rootKey } = await registry.createIdentity("rotate-api@home");
       const privateKey = await exportPrivateKey({
         custody,
-        identityId: "rotate-api@atHome",
+        identityId: "rotate-api@home",
         keyId: rootKey.id,
       });
-      const path = "/identities/rotate-api%40atHome/keys/root/rotate";
+      const path = "/identities/rotate-api%40home/keys/root/rotate";
       const response = await app.inject({
         method: "POST",
         url: path,
         headers: mutationHeader(
           createMutationAuthorization({
-            issuer: "rotate-api@atHome",
+            issuer: "rotate-api@home",
             signatureKeyId: rootKey.id,
             method: "POST",
             path,
@@ -318,11 +318,11 @@ describe("api hardening", () => {
     const { app, registry } = createSharedRegistry(store);
 
     try {
-      await registry.createIdentity("krav@atHome");
+      await registry.createIdentity("krav@home");
 
       const response = await app.inject({
         method: "POST",
-        url: "/identities/krav@atHome/services",
+        url: "/identities/krav@home/services",
         payload: {
           id: "agent@krav",
           type: "agent",
@@ -392,7 +392,7 @@ describe("api hardening", () => {
         };
       };
       expect(spec.openapi.startsWith("3.")).toBe(true);
-      expect(spec.info.title).toBe("atHome API");
+      expect(spec.info.title).toBe("Home API");
       expect(spec.paths["/identities"]).toBeDefined();
       expect(spec.paths["/identities/{id}/keys/{keyId}/revoke"]).toBeDefined();
       expect(spec.paths["/registry/stream"]).toBeDefined();
@@ -401,7 +401,7 @@ describe("api hardening", () => {
       expect(spec.paths["/openapi.json"]).toBeUndefined();
       expect(spec.components).toMatchObject({
         securitySchemes: {
-          AtHomeMutationAuthorization: {
+          HomeMutationAuthorization: {
             type: "apiKey",
             in: "header",
             name: "x-home-authorization",
@@ -410,7 +410,7 @@ describe("api hardening", () => {
       });
       expect(spec.paths["/identities/{id}/agents"]?.post).toMatchObject({
         operationId: "registerAgent",
-        security: [{ AtHomeMutationAuthorization: [] }],
+        security: [{ HomeMutationAuthorization: [] }],
       });
       expect(spec.paths["/verify/witness"]?.post).toMatchObject({
         operationId: "verifyWitnessReceipt",
@@ -461,32 +461,32 @@ describe("api hardening", () => {
 
   it("ignores the legacy demo export flag when building the app", async () => {
     const { dir, store } = await createTempStore();
-    const previousFlag = process.env["ATHOME_DEMO_PRIVATE_KEY_EXPORT"];
-    process.env["ATHOME_DEMO_PRIVATE_KEY_EXPORT"] = "true";
+    const previousFlag = process.env["HOME_DEMO_PRIVATE_KEY_EXPORT"];
+    process.env["HOME_DEMO_PRIVATE_KEY_EXPORT"] = "true";
 
     try {
       // In non-production: the legacy env var is a no-op — buildApp never throws for it
       expect(() => buildApp(store)).not.toThrow();
     } finally {
       if (previousFlag === undefined) {
-        delete process.env["ATHOME_DEMO_PRIVATE_KEY_EXPORT"];
+        delete process.env["HOME_DEMO_PRIVATE_KEY_EXPORT"];
       } else {
-        process.env["ATHOME_DEMO_PRIVATE_KEY_EXPORT"] = previousFlag;
+        process.env["HOME_DEMO_PRIVATE_KEY_EXPORT"] = previousFlag;
       }
       await rm(dir, { recursive: true, force: true });
     }
   });
 
-  it("refuses ATHOME_DEMO_PRIVATE_KEY_EXPORT in production", async () => {
+  it("refuses HOME_DEMO_PRIVATE_KEY_EXPORT in production", async () => {
     const { dir, store } = await createTempStore();
     const previousNodeEnv = process.env["NODE_ENV"];
-    const previousExport = process.env["ATHOME_DEMO_PRIVATE_KEY_EXPORT"];
+    const previousExport = process.env["HOME_DEMO_PRIVATE_KEY_EXPORT"];
     process.env["NODE_ENV"] = "production";
-    process.env["ATHOME_DEMO_PRIVATE_KEY_EXPORT"] = "true";
+    process.env["HOME_DEMO_PRIVATE_KEY_EXPORT"] = "true";
 
     try {
       expect(() => buildApp(store)).toThrow(
-        /ATHOME_DEMO_PRIVATE_KEY_EXPORT cannot be enabled in production/i,
+        /HOME_DEMO_PRIVATE_KEY_EXPORT cannot be enabled in production/i,
       );
     } finally {
       if (previousNodeEnv === undefined) {
@@ -495,9 +495,9 @@ describe("api hardening", () => {
         process.env["NODE_ENV"] = previousNodeEnv;
       }
       if (previousExport === undefined) {
-        delete process.env["ATHOME_DEMO_PRIVATE_KEY_EXPORT"];
+        delete process.env["HOME_DEMO_PRIVATE_KEY_EXPORT"];
       } else {
-        process.env["ATHOME_DEMO_PRIVATE_KEY_EXPORT"] = previousExport;
+        process.env["HOME_DEMO_PRIVATE_KEY_EXPORT"] = previousExport;
       }
       await rm(dir, { recursive: true, force: true });
     }
@@ -629,19 +629,19 @@ describe("api hardening", () => {
     const { app, custody, registry } = createSharedRegistry(store);
 
     try {
-      const { rootKey } = await registry.createIdentity("krav@atHome");
+      const { rootKey } = await registry.createIdentity("krav@home");
       const privateKey = await exportPrivateKey({
         custody,
-        identityId: "krav@atHome",
+        identityId: "krav@home",
         keyId: rootKey.id,
       });
-      await registry.registerAgent("krav@atHome", {
+      await registry.registerAgent("krav@home", {
         id: "foreman@krav",
         allowedCapabilities: ["profile:read", "email:draft"],
         deniedCapabilities: ["payment:send"],
       });
 
-      const token = await registry.issueCapabilityToken("krav@atHome", {
+      const token = await registry.issueCapabilityToken("krav@home", {
         subject: "foreman@krav",
         permissions: ["email:draft"],
         ttlSeconds: 3600,
@@ -649,13 +649,13 @@ describe("api hardening", () => {
 
       const revoke = await app.inject({
         method: "POST",
-        url: `/identities/krav@atHome/capability-tokens/${encodeURIComponent(token.id)}/revoke`,
+        url: `/identities/krav@home/capability-tokens/${encodeURIComponent(token.id)}/revoke`,
         headers: mutationHeader(
           createMutationAuthorization({
-            issuer: "krav@atHome",
+            issuer: "krav@home",
             signatureKeyId: rootKey.id,
             method: "POST",
-            path: `/identities/krav@atHome/capability-tokens/${encodeURIComponent(token.id)}/revoke`,
+            path: `/identities/krav@home/capability-tokens/${encodeURIComponent(token.id)}/revoke`,
             privateKey,
           }),
         ),
@@ -663,9 +663,9 @@ describe("api hardening", () => {
 
       expect(revoke.statusCode).toBe(200);
 
-      const request = await registry.signRequest("krav@atHome", {
+      const request = await registry.signRequest("krav@home", {
         actor: "foreman@krav",
-        issuer: "krav@atHome",
+        issuer: "krav@home",
         capabilityToken: token,
         method: "POST",
         path: "/emails/draft",
@@ -699,13 +699,13 @@ describe("api hardening", () => {
     const { app, custody, registry } = createSharedRegistry(store);
 
     try {
-      const { rootKey } = await registry.createIdentity("stream@atHome");
+      const { rootKey } = await registry.createIdentity("stream@home");
       const privateKey = await exportPrivateKey({
         custody,
-        identityId: "stream@atHome",
+        identityId: "stream@home",
         keyId: rootKey.id,
       });
-      await registry.registerAgent("stream@atHome", {
+      await registry.registerAgent("stream@home", {
         id: "assistant@stream",
         allowedCapabilities: ["profile:read"],
         deniedCapabilities: [],
@@ -713,13 +713,13 @@ describe("api hardening", () => {
 
       const response = await app.inject({
         method: "POST",
-        url: "/identities/stream@atHome/agents/assistant%40stream/revoke",
+        url: "/identities/stream@home/agents/assistant%40stream/revoke",
         headers: mutationHeader(
           createMutationAuthorization({
-            issuer: "stream@atHome",
+            issuer: "stream@home",
             signatureKeyId: rootKey.id,
             method: "POST",
-            path: "/identities/stream@atHome/agents/assistant%40stream/revoke",
+            path: "/identities/stream@home/agents/assistant%40stream/revoke",
             privateKey,
           }),
         ),
@@ -728,7 +728,7 @@ describe("api hardening", () => {
 
       const stream = await app.inject({
         method: "GET",
-        url: "/registry/stream?identityId=stream%40atHome",
+        url: "/registry/stream?identityId=stream%40home",
       });
 
       expect(stream.statusCode).toBe(200);
@@ -754,18 +754,18 @@ describe("api hardening", () => {
     const { app, registry } = createSharedRegistry(store);
 
     try {
-      await registry.createIdentity("fresh@atHome");
+      await registry.createIdentity("fresh@home");
 
       const response = await app.inject({
         method: "GET",
-        url: "/registry/freshness?identityId=fresh%40atHome",
+        url: "/registry/freshness?identityId=fresh%40home",
       });
 
       expect(response.statusCode).toBe(200);
       expect(response.json()).toMatchObject({
         ok: true,
         freshness: {
-          identityId: "fresh@atHome",
+          identityId: "fresh@home",
           eventCount: 1,
           witnessReceiptCount: 0,
         },
@@ -781,25 +781,24 @@ describe("api hardening", () => {
     const { app, custody, registry } = createSharedRegistry(store);
 
     try {
-      const { rootKey } = await registry.createIdentity("witness@atHome");
+      const { rootKey } = await registry.createIdentity("witness@home");
       const privateKey = await exportPrivateKey({
         custody,
-        identityId: "witness@atHome",
+        identityId: "witness@home",
         keyId: rootKey.id,
       });
-      await registry.registerAgent("witness@atHome", {
+      await registry.registerAgent("witness@home", {
         id: "assistant@witness",
         allowedCapabilities: ["profile:read"],
         deniedCapabilities: [],
       });
-      const path =
-        "/identities/witness@atHome/agents/assistant%40witness/revoke";
+      const path = "/identities/witness@home/agents/assistant%40witness/revoke";
       const revoke = await app.inject({
         method: "POST",
         url: path,
         headers: mutationHeader(
           createMutationAuthorization({
-            issuer: "witness@atHome",
+            issuer: "witness@home",
             signatureKeyId: rootKey.id,
             method: "POST",
             path,
@@ -809,8 +808,8 @@ describe("api hardening", () => {
       });
       expect(revoke.statusCode).toBe(200);
 
-      const events = await store.listEvents("witness@atHome");
-      const receipts = await store.listWitnessReceipts("witness@atHome");
+      const events = await store.listEvents("witness@home");
+      const receipts = await store.listWitnessReceipts("witness@home");
       const receipt = receipts[0];
       expect(receipt).toBeDefined();
 
@@ -818,7 +817,7 @@ describe("api hardening", () => {
         method: "POST",
         url: "/verify/witness",
         payload: {
-          identityId: "witness@atHome",
+          identityId: "witness@home",
           eventId: receipt?.eventId,
           receiptId: receipt?.receiptId,
         },
@@ -845,27 +844,24 @@ describe("api hardening", () => {
       await app.inject({
         method: "POST",
         url: "/identities",
-        payload: { id: "alice@atHome" },
+        payload: { id: "alice@home" },
       });
 
-      await registry.registerAgent("alice@atHome", {
+      await registry.registerAgent("alice@home", {
         id: "assistant@alice",
         allowedCapabilities: ["profile:read", "email:draft"],
         deniedCapabilities: [],
       });
 
-      const audienceToken = await registry.issueCapabilityToken(
-        "alice@atHome",
-        {
-          subject: "assistant@alice",
-          permissions: ["email:draft"],
-          audience: "inbox@alice",
-          ttlSeconds: 3600,
-        },
-      );
+      const audienceToken = await registry.issueCapabilityToken("alice@home", {
+        subject: "assistant@alice",
+        permissions: ["email:draft"],
+        audience: "inbox@alice",
+        ttlSeconds: 3600,
+      });
 
       const unrestrictedToken = await registry.issueCapabilityToken(
-        "alice@atHome",
+        "alice@home",
         {
           subject: "assistant@alice",
           permissions: ["email:draft"],
@@ -959,20 +955,20 @@ describe("api hardening", () => {
       await app.inject({
         method: "POST",
         url: "/identities",
-        payload: { id: "alice@atHome" },
+        payload: { id: "alice@home" },
       });
 
       const privateKey = await exportPrivateKey({
         custody,
-        identityId: "alice@atHome",
+        identityId: "alice@home",
         keyId: "root",
       });
 
       const mutationAuth = createMutationAuthorization({
-        issuer: "alice@atHome",
+        issuer: "alice@home",
         signatureKeyId: "root",
         method: "POST",
-        path: "/identities/alice@atHome/recovery-methods",
+        path: "/identities/alice@home/recovery-methods",
         body: {
           id: "backup-key-1",
           type: "key",
@@ -983,7 +979,7 @@ describe("api hardening", () => {
 
       const res = await app.inject({
         method: "POST",
-        url: "/identities/alice@atHome/recovery-methods",
+        url: "/identities/alice@home/recovery-methods",
         headers: mutationHeader(mutationAuth),
         payload: {
           id: "backup-key-1",
@@ -1015,7 +1011,7 @@ describe("api hardening", () => {
     const registry = new IdentityRegistry(store);
 
     try {
-      const { rootKey } = await registry.createIdentity("bob@atHome");
+      const { rootKey } = await registry.createIdentity("bob@home");
 
       const registerBody = {
         id: "passkey-1",
@@ -1023,16 +1019,16 @@ describe("api hardening", () => {
         value: "webauthn-credential-id-placeholder",
       };
       const registerAuth = createMutationAuthorization({
-        issuer: "bob@atHome",
+        issuer: "bob@home",
         signatureKeyId: rootKey.id,
         method: "POST",
-        path: "/identities/bob@atHome/recovery-methods",
+        path: "/identities/bob@home/recovery-methods",
         body: registerBody,
         privateKey: rootKey.privateKey,
       });
       await app.inject({
         method: "POST",
-        url: "/identities/bob@atHome/recovery-methods",
+        url: "/identities/bob@home/recovery-methods",
         headers: mutationHeader(registerAuth),
         payload: registerBody,
       });
@@ -1042,17 +1038,17 @@ describe("api hardening", () => {
         reason: "lost root key",
       };
       const ceremonyAuth = createMutationAuthorization({
-        issuer: "bob@atHome",
+        issuer: "bob@home",
         signatureKeyId: rootKey.id,
         method: "POST",
-        path: "/identities/bob@atHome/recover",
+        path: "/identities/bob@home/recover",
         body: ceremonyBody,
         privateKey: rootKey.privateKey,
       });
 
       const res = await app.inject({
         method: "POST",
-        url: "/identities/bob@atHome/recover",
+        url: "/identities/bob@home/recover",
         headers: mutationHeader(ceremonyAuth),
         payload: ceremonyBody,
       });
@@ -1084,12 +1080,12 @@ describe("api hardening", () => {
       await app.inject({
         method: "POST",
         url: "/identities",
-        payload: { id: "carol@atHome" },
+        payload: { id: "carol@home" },
       });
 
       const privateKey = await exportPrivateKey({
         custody,
-        identityId: "carol@atHome",
+        identityId: "carol@home",
         keyId: "root",
       });
 
@@ -1099,16 +1095,16 @@ describe("api hardening", () => {
         value: "webauthn-credential-placeholder",
       };
       const registerAuth = createMutationAuthorization({
-        issuer: "carol@atHome",
+        issuer: "carol@home",
         signatureKeyId: "root",
         method: "POST",
-        path: "/identities/carol@atHome/recovery-methods",
+        path: "/identities/carol@home/recovery-methods",
         body: registerBody,
         privateKey,
       });
       await app.inject({
         method: "POST",
-        url: "/identities/carol@atHome/recovery-methods",
+        url: "/identities/carol@home/recovery-methods",
         headers: mutationHeader(registerAuth),
         payload: registerBody,
       });
@@ -1120,17 +1116,17 @@ describe("api hardening", () => {
         reason: "testing production hardening",
       };
       const ceremonyAuth = createMutationAuthorization({
-        issuer: "carol@atHome",
+        issuer: "carol@home",
         signatureKeyId: "root",
         method: "POST",
-        path: "/identities/carol@atHome/recover",
+        path: "/identities/carol@home/recover",
         body: ceremonyBody,
         privateKey,
       });
 
       const res = await app.inject({
         method: "POST",
-        url: "/identities/carol@atHome/recover",
+        url: "/identities/carol@home/recover",
         headers: mutationHeader(ceremonyAuth),
         payload: ceremonyBody,
       });
@@ -1155,7 +1151,7 @@ describe("api hardening", () => {
     const registry = new IdentityRegistry(store);
 
     try {
-      const { rootKey } = await registry.createIdentity("eve@atHome");
+      const { rootKey } = await registry.createIdentity("eve@home");
 
       const registerBody = {
         id: "backup-key",
@@ -1164,13 +1160,13 @@ describe("api hardening", () => {
       };
       await app.inject({
         method: "POST",
-        url: "/identities/eve@atHome/recovery-methods",
+        url: "/identities/eve@home/recovery-methods",
         headers: mutationHeader(
           createMutationAuthorization({
-            issuer: "eve@atHome",
+            issuer: "eve@home",
             signatureKeyId: rootKey.id,
             method: "POST",
-            path: "/identities/eve@atHome/recovery-methods",
+            path: "/identities/eve@home/recovery-methods",
             body: registerBody,
             privateKey: rootKey.privateKey,
           }),
@@ -1184,13 +1180,13 @@ describe("api hardening", () => {
       };
       const res = await app.inject({
         method: "POST",
-        url: "/identities/eve@atHome/recover",
+        url: "/identities/eve@home/recover",
         headers: mutationHeader(
           createMutationAuthorization({
-            issuer: "eve@atHome",
+            issuer: "eve@home",
             signatureKeyId: rootKey.id,
             method: "POST",
-            path: "/identities/eve@atHome/recover",
+            path: "/identities/eve@home/recover",
             body: ceremonyBody,
             privateKey: rootKey.privateKey,
           }),
@@ -1221,12 +1217,12 @@ describe("api hardening", () => {
       await app.inject({
         method: "POST",
         url: "/identities",
-        payload: { id: "dave@atHome" },
+        payload: { id: "dave@home" },
       });
 
       const privateKey = await exportPrivateKey({
         custody,
-        identityId: "dave@atHome",
+        identityId: "dave@home",
         keyId: "root",
       });
 
@@ -1236,31 +1232,31 @@ describe("api hardening", () => {
         value: "dave@example.com",
       };
       const firstAuth = createMutationAuthorization({
-        issuer: "dave@atHome",
+        issuer: "dave@home",
         signatureKeyId: "root",
         method: "POST",
-        path: "/identities/dave@atHome/recovery-methods",
+        path: "/identities/dave@home/recovery-methods",
         body: methodBody,
         privateKey,
       });
       await app.inject({
         method: "POST",
-        url: "/identities/dave@atHome/recovery-methods",
+        url: "/identities/dave@home/recovery-methods",
         headers: mutationHeader(firstAuth),
         payload: methodBody,
       });
 
       const secondAuth = createMutationAuthorization({
-        issuer: "dave@atHome",
+        issuer: "dave@home",
         signatureKeyId: "root",
         method: "POST",
-        path: "/identities/dave@atHome/recovery-methods",
+        path: "/identities/dave@home/recovery-methods",
         body: methodBody,
         privateKey,
       });
       const duplicate = await app.inject({
         method: "POST",
-        url: "/identities/dave@atHome/recovery-methods",
+        url: "/identities/dave@home/recovery-methods",
         headers: mutationHeader(secondAuth),
         payload: methodBody,
       });

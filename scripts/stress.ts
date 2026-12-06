@@ -18,14 +18,14 @@ async function setup(kind: string) {
       ? new LocalJsonStore(await mkdtemp(join(tmpdir(), "st-")))
       : new SQLiteRegistryBackend(":memory:");
   const r = new IdentityRegistry(backend as never);
-  await r.createIdentity("krav@atHome");
-  await r.registerAgent("krav@atHome", {
+  await r.createIdentity("krav@home");
+  await r.registerAgent("krav@home", {
     id: "foreman@krav",
     allowedCapabilities: ["email:draft"],
     deniedCapabilities: ["payment:send"],
     endpoint: "https://example.test/f",
   });
-  const token = await r.issueCapabilityToken("krav@atHome", {
+  const token = await r.issueCapabilityToken("krav@home", {
     subject: "foreman@krav",
     permissions: ["email:draft"],
     ttlSeconds: 3600,
@@ -38,9 +38,9 @@ const sign = (
   body: unknown,
   path = "/emails/draft",
 ) =>
-  r.signRequest("krav@atHome", {
+  r.signRequest("krav@home", {
     actor: "foreman@krav",
-    issuer: "krav@atHome",
+    issuer: "krav@home",
     capabilityToken: token,
     method: "POST",
     path,
@@ -58,7 +58,7 @@ for (const kind of ["sqlite", "json"]) {
   s = t();
   let ok = 0;
   for (const q of reqs)
-    if ((await r.verifyRequest("krav@atHome", q, { body })).ok) ok++;
+    if ((await r.verifyRequest("krav@home", q, { body })).ok) ok++;
   const verMs = t() - s;
   const C = 500;
   const par = [];
@@ -67,7 +67,7 @@ for (const kind of ["sqlite", "json"]) {
   const res = await Promise.all(
     par.map((q) =>
       r
-        .verifyRequest("krav@atHome", q, { body })
+        .verifyRequest("krav@home", q, { body })
         .catch((e) => ({ ok: false, err: String(e.code ?? e) })),
     ),
   );
@@ -76,7 +76,7 @@ for (const kind of ["sqlite", "json"]) {
   const race: any[] = await Promise.all(
     Array.from({ length: 50 }, () =>
       r
-        .verifyRequest("krav@atHome", dup, { body })
+        .verifyRequest("krav@home", dup, { body })
         .catch((e) => ({ ok: false, err: String(e.code ?? e) })),
     ),
   );
@@ -107,46 +107,44 @@ const fail: Record<string, unknown> = {};
 const body = { s: "hi" };
 const q = await sign(r, token, body);
 fail.tamperedBody = (
-  await r.verifyRequest("krav@atHome", q, { body: { s: "x" } })
+  await r.verifyRequest("krav@home", q, { body: { s: "x" } })
 ).code;
 fail.replay =
-  (await r.verifyRequest("krav@atHome", q, { body }),
-  (await r.verifyRequest("krav@atHome", q, { body })).code);
+  (await r.verifyRequest("krav@home", q, { body }),
+  (await r.verifyRequest("krav@home", q, { body })).code);
 const q2 = await sign(r, token, body);
 fail.tamperedSig = (
   await r.verifyRequest(
-    "krav@atHome",
+    "krav@home",
     { ...q2, signature: q2.signature.slice(0, -4) + "AAAA" },
     { body },
   )
 ).code;
 const q3 = await sign(r, token, { amount: 1 }, "/payments/send");
 fail.deniedPermission = (
-  await r.verifyRequest("krav@atHome", q3, { body: { amount: 1 } })
+  await r.verifyRequest("krav@home", q3, { body: { amount: 1 } })
 ).code;
-const expired = await r.issueCapabilityToken("krav@atHome", {
+const expired = await r.issueCapabilityToken("krav@home", {
   subject: "foreman@krav",
   permissions: ["email:draft"],
   ttlSeconds: 1,
   issuedAt: new Date(Date.now() - 10000),
 });
 fail.expiredToken = (
-  await r.verifyRequest("krav@atHome", await sign(r, expired, body), { body })
+  await r.verifyRequest("krav@home", await sign(r, expired, body), { body })
 ).code;
-const rv = await r.issueCapabilityToken("krav@atHome", {
+const rv = await r.issueCapabilityToken("krav@home", {
   subject: "foreman@krav",
   permissions: ["email:draft"],
 });
-await r.revokeCapabilityToken("krav@atHome", rv.id as never);
+await r.revokeCapabilityToken("krav@home", rv.id as never);
 fail.revokedToken = (
-  await r.verifyRequest("krav@atHome", await sign(r, rv, body), { body })
+  await r.verifyRequest("krav@home", await sign(r, rv, body), { body })
 ).code;
-fail.unknownIdentity = await r
-  .verifyRequest("nobody@atHome", q2, { body })
-  .then(
-    (x) => x.code,
-    (e) => "throws: " + e.message,
-  );
+fail.unknownIdentity = await r.verifyRequest("nobody@home", q2, { body }).then(
+  (x) => x.code,
+  (e) => "throws: " + e.message,
+);
 out.failures = fail;
 
 const large: Record<string, unknown> = {};
@@ -154,7 +152,7 @@ for (const mb of [1, 10, 50]) {
   const b = { blob: "x".repeat(mb * 1024 * 1024) };
   const s = t();
   const qq = await sign(r, token, b);
-  const ok = (await r.verifyRequest("krav@atHome", qq, { body: b })).ok;
+  const ok = (await r.verifyRequest("krav@home", qq, { body: b })).ok;
   large[`${mb}MB`] = { ok, ms: Math.round(t() - s) };
 }
 for (const depth of [1000, 5000, 20000]) {

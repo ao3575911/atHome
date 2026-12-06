@@ -276,10 +276,10 @@ export function buildApp(
 ) {
   if (
     process.env.NODE_ENV === "production" &&
-    process.env.ATHOME_DEMO_PRIVATE_KEY_EXPORT === "true"
+    process.env.HOME_DEMO_PRIVATE_KEY_EXPORT === "true"
   ) {
     throw new Error(
-      "ATHOME_DEMO_PRIVATE_KEY_EXPORT cannot be enabled in production",
+      "HOME_DEMO_PRIVATE_KEY_EXPORT cannot be enabled in production",
     );
   }
 
@@ -300,7 +300,7 @@ export function buildApp(
     openapi: {
       openapi: "3.0.3",
       info: {
-        title: "atHome API",
+        title: "Home API",
         version: API_RELEASE_VERSION,
       },
     },

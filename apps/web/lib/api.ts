@@ -25,8 +25,8 @@ export type ApiResolveResult =
 
 export function getApiBaseUrl(): string {
   return (
-    process.env.ATHOME_API_BASE_URL ??
-    process.env.NEXT_PUBLIC_ATHOME_API_BASE_URL ??
+    process.env.HOME_API_BASE_URL ??
+    process.env.NEXT_PUBLIC_HOME_API_BASE_URL ??
     "http://127.0.0.1:3000"
   ).replace(/\/$/u, "");
 }
@@ -79,7 +79,7 @@ export async function fetchApiHealth(): Promise<ApiHealthResult> {
 
 export async function resolveApiName(name: string): Promise<ApiResolveResult> {
   const baseUrl = getApiBaseUrl();
-  const trimmed = name.trim() || "krav@atHome";
+  const trimmed = name.trim() || "krav@home";
 
   try {
     const response = await fetch(`${baseUrl}/resolve`, {
@@ -121,7 +121,7 @@ function demoResolveResponse(name: string): unknown {
     name,
     resolvedType: name.includes("@") ? "root" : "service",
     rootIdentity: {
-      id: name.includes("@") ? name : "krav@atHome",
+      id: name.includes("@") ? name : "krav@home",
       services: [
         {
           id: "agent@krav",

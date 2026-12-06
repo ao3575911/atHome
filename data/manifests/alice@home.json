@@ -1,11 +1,11 @@
 {
-  "id": "alice@atHome",
+  "id": "alice@home",
   "version": "1.0.0",
   "publicKeys": [
     {
       "id": "root",
       "type": "ed25519",
-      "publicKey": "MCowBQYDK2VwAyEA4/mzdJuobqo9iQB2SpEV9FLhZOrbzKx9rGZqm77wWtU=",
+      "publicKey": "MCowBQYDK2VwAyEAXpb3uZQudludYRnB2u4ZPQwOgGJuMRCjX/ua19kiYbU=",
       "purpose": "root",
       "status": "active",
       "createdAt": "2026-05-11T14:14:40.215Z"
@@ -34,7 +34,7 @@
   "agents": [
     {
       "id": "assistant@alice",
-      "owner": "alice@atHome",
+      "owner": "alice@home",
       "publicKeyId": "assistant@alice#agent",
       "endpoint": "https://demo.local/assistant",
       "allowedCapabilities": [
@@ -52,5 +52,5 @@
   "claims": [],
   "updatedAt": "2026-05-11T14:14:40.222Z",
   "signatureKeyId": "root",
-  "signature": "1ArzDEejewQDQVpWCB6VgoMqEkjM++EYlup6zj1crUz3HIEtHbYvIuTi1tFnlKSsMIUgwHxaMuuHhUu+2YENDQ=="
+  "signature": "I/cYBQNm8Tob8TZERxeP6gNcr5gGrahKi69uN0a+9teU+OirC/u08eFo/vE4qU42I0WkmiQLNII9ZmCEEeLEBw=="
 }

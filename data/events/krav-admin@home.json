@@ -2,7 +2,7 @@
   {
     "id": "6903894fffb843b69168d9150805cb7e",
     "type": "identity.created",
-    "subjectId": "krav-admin@atHome",
+    "subjectId": "krav-admin@home",
     "timestamp": "2026-05-11T09:31:27.618Z",
     "signerKeyId": "root",
     "previousHash": "genesis",
@@ -10,8 +10,8 @@
     "details": {
       "rootKeyId": "root"
     },
-    "signature": "Hlhf8rxHo1ta9lr34CcB/S+R8bJO5PEYYW415Y3cxfwSCfFBnzNmU6YoLoFCfQ8CDyz4CuOeeNS18gYin/uWDw==",
-    "identityId": "krav-admin@atHome",
-    "hash": "d4d8f4c88fdf1521ae047eb76a4cdae0f777d8a9fe54d338905d1266083287a3"
+    "signature": "sRBZGks+/OElqi40L7vk3MN1oU90WBqcAnuoRu/jDr0LYv4jBQLmA7djBYWmXQDqQbojBfjC92jmTo5GY6nxDA==",
+    "identityId": "krav-admin@home",
+    "hash": "bbaf81ff7e617061abc02cb9c4f165a11173095df53a7adcdf1d7810066c8273"
   }
 ]

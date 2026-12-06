@@ -4,26 +4,23 @@ import {
   randomNonce,
   type SignedRequest,
 } from "@ao3575911/protocol";
-import {
-  createAtHomeClient,
-  createInMemoryMutationSigner,
-} from "@ao3575911/sdk";
+import { createHomeClient, createInMemoryMutationSigner } from "@ao3575911/sdk";
 
 async function main(): Promise<void> {
-  const client = createAtHomeClient("http://127.0.0.1:3000");
+  const client = createHomeClient("http://127.0.0.1:3000");
   const bootstrapKeys = generateEd25519KeyPair();
   const agentKeys = generateEd25519KeyPair();
 
   const rootSigner = createInMemoryMutationSigner({
-    identityId: "krav@atHome",
+    identityId: "krav@home",
     keyId: "root",
     privateKey: bootstrapKeys.privateKey,
   });
 
-  const identity = await client.createIdentity("krav@atHome", rootSigner);
+  const identity = await client.createIdentity("krav@home", rootSigner);
 
   await client.addService(
-    "krav@atHome",
+    "krav@home",
     {
       id: "agent@krav",
       type: "agent",
@@ -33,7 +30,7 @@ async function main(): Promise<void> {
   );
 
   const agent = await client.addAgent(
-    "krav@atHome",
+    "krav@home",
     {
       id: "foreman@krav",
       allowedCapabilities: ["profile:read", "email:draft", "logs:analyze"],
@@ -45,7 +42,7 @@ async function main(): Promise<void> {
   );
 
   const token = await client.issueCapabilityToken(
-    "krav@atHome",
+    "krav@home",
     {
       subject: "foreman@krav",
       permissions: ["profile:read", "email:draft"],
@@ -59,7 +56,7 @@ async function main(): Promise<void> {
 
   const request: SignedRequest = createSignedRequest({
     actor: "foreman@krav",
-    issuer: "krav@atHome",
+    issuer: "krav@home",
     capabilityToken: token.token,
     signatureKeyId: "foreman@krav#agent",
     method: "POST",

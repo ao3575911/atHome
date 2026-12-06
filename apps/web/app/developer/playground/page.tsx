@@ -16,7 +16,7 @@ export default async function DeveloperPagePlayground({
   searchParams?: Promise<{ name?: string }>;
 }) {
   const params = await searchParams;
-  const name = params?.name ?? "krav@atHome";
+  const name = params?.name ?? "krav@home";
 
   return (
     <DeveloperShell title="API Playground">

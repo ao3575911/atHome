@@ -17,19 +17,19 @@ npm run build:web
 
 ## Web/API Integration Gate
 
-The web app reads the API base URL from `ATHOME_API_BASE_URL`, then `NEXT_PUBLIC_ATHOME_API_BASE_URL`, and falls back to `http://127.0.0.1:3000`.
+The web app reads the API base URL from `HOME_API_BASE_URL`, then `NEXT_PUBLIC_HOME_API_BASE_URL`, and falls back to `http://127.0.0.1:3000`.
 
 For live local verification:
 
 ```bash
 npm run dev
-ATHOME_API_BASE_URL=http://127.0.0.1:3000 npm run dev:web
+HOME_API_BASE_URL=http://127.0.0.1:3000 npm run dev:web
 ```
 
 Then verify:
 
 - `/status` shows `Registry API` from live `/health`.
-- `/developer/playground?name=krav@atHome` resolves through live `POST /resolve`.
+- `/developer/playground?name=krav@home` resolves through live `POST /resolve`.
 - If the API is offline, the same pages must say `Demo fallback` or `fallback` instead of presenting mock data as live data.
 
 ## CI Gate
@@ -64,5 +64,5 @@ Repository files cannot change GitHub settings. Maintainers must follow up manua
 - Synchronize labels from `.github/labels.yml` through repository settings or the GitHub API/CLI.
 - Standardize existing issues and PRs using the taxonomy in [CONTRIBUTING.md](../CONTRIBUTING.md).
 - GitHub Discussions do not support labels the same way as issues/PRs; use discussion categories instead.
-- Delete the remote branch `cursor/athome-review-deliverables-f616` only after confirming it has no unmerged work.
+- Delete the remote branch `cursor/home-review-deliverables-f616` only after confirming it has no unmerged work.
 - Existing commit history is intentionally not rewritten (see SECURITY.md).

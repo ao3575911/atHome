@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://athome.local/schemas/a1/attestation.schema.json",
+  "$id": "https://home.local/schemas/a1/attestation.schema.json",
   "title": "A1 provisional attestation",
   "description": "Provisional A1 contract. Verifiers must establish issuer trust independently of this document.",
   "type": "object",

@@ -34,7 +34,7 @@ describe("protocol schemas", () => {
   it("accepts a minimal signed manifest", () => {
     expect(
       identityManifestSchema.safeParse({
-        id: "krav@atHome",
+        id: "krav@home",
         version: "1.0.0",
         publicKeys: [],
         services: [],

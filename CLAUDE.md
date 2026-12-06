@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-atHome is a local-first identity and routing protocol for AI agents. The core concept: each person owns a signed root identity (`krav@home`), attaches services and agents to it, issues scoped capability tokens, and verifies signed requests before any service acts. Authority stays local, explicit, signed, and revocable.
+Home is a local-first identity and routing protocol for AI agents. The core concept: each person owns a signed root identity (`krav@home`), attaches services and agents to it, issues scoped capability tokens, and verifies signed requests before any service acts. Authority stays local, explicit, signed, and revocable.
 
 ## Commands
 
@@ -29,7 +29,7 @@ npm run build:web        # production build
 npm run typecheck:web    # web-only TS check
 
 # Demo with private key export (dev only)
-ATHOME_DEMO_PRIVATE_KEY_EXPORT=true npm run dev
+HOME_DEMO_PRIVATE_KEY_EXPORT=true npm run dev
 ```
 
 ## Monorepo layout
@@ -95,7 +95,7 @@ data/replay.json     Nonce replay cache (gitignored runtime state)
 
 ## Key production boundaries (never violate in code)
 
-- `ATHOME_DEMO_PRIVATE_KEY_EXPORT=true` is rejected when `NODE_ENV=production`
+- `HOME_DEMO_PRIVATE_KEY_EXPORT=true` is rejected when `NODE_ENV=production`
 - `POST /identities` bootstrap is blocked in production
 - Private keys must never appear in production API responses
 - The API server generates keys server-side only for local dev; production must use client-side/KMS/HSM custody

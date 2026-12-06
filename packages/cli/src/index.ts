@@ -3,12 +3,12 @@ import {
   identityDocumentSchema,
   type IdentityKeyMaterial,
   validateIdentityKey,
-} from "@athome/identity-core";
+} from "@home/identity-core";
 import {
   type CreatorTrustAnchor,
   verifyCreatorProof,
-} from "@athome/creator-proof";
-import { CreatorRegistryClient } from "@athome/registry-client";
+} from "@home/creator-proof";
+import { CreatorRegistryClient } from "@home/registry-client";
 
 export interface CliIo {
   stdout?: (message: string) => void;
@@ -21,9 +21,9 @@ export interface CliIo {
 }
 
 const usage = `Usage:
-  athome identity init <id> --public-key <base64> [--output <file>] [--json]
-  athome proof verify <file> --trust-anchor <JSON> [--json]
-  athome registry resolve <subject> --url <url> --trust-anchor <JSON> [--json]
+  home identity init <id> --public-key <base64> [--output <file>] [--json]
+  home proof verify <file> --trust-anchor <JSON> [--json]
+  home registry resolve <subject> --url <url> --trust-anchor <JSON> [--json]
 
 Trust anchors are JSON objects: {"issuer":"...","keyId":"...","publicKey":"..."}.
 The CLI never generates, prints, or persists private keys.`;

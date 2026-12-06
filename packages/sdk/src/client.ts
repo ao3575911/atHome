@@ -146,7 +146,7 @@ export interface AuditEventsResponse {
   events: RegistryEvent[];
 }
 
-export class AtHomeApiError extends Error {
+export class HomeApiError extends Error {
   constructor(
     public readonly code: string,
     message: string,
@@ -154,7 +154,7 @@ export class AtHomeApiError extends Error {
     public readonly statusCode?: number,
   ) {
     super(message);
-    this.name = "AtHomeApiError";
+    this.name = "HomeApiError";
   }
 }
 
@@ -364,7 +364,7 @@ export function createExternalRequestSigner(
   };
 }
 
-export class AtHomeClient {
+export class HomeClient {
   constructor(
     private readonly baseUrl: string,
     private readonly fetchImpl: typeof fetch = fetch,
@@ -394,11 +394,11 @@ export class AtHomeClient {
     try {
       response = await this.fetchImpl(`${this.baseUrl}${path}`, requestInit);
     } catch (error) {
-      if (error instanceof AtHomeApiError) {
+      if (error instanceof HomeApiError) {
         throw error;
       }
 
-      throw new AtHomeApiError(
+      throw new HomeApiError(
         "network_error",
         error instanceof Error ? error.message : "Network request failed",
         {},
@@ -415,7 +415,7 @@ export class AtHomeClient {
 
     if (!response.ok) {
       if (isApiErrorResponse(payload)) {
-        throw new AtHomeApiError(
+        throw new HomeApiError(
           String(payload.error.code),
           String(payload.error.message),
           (payload.error.details ?? {}) as Record<string, unknown>,
@@ -423,7 +423,7 @@ export class AtHomeClient {
         );
       }
 
-      throw new AtHomeApiError(
+      throw new HomeApiError(
         "request_failed",
         `Request failed with HTTP ${response.status}`,
         payload && typeof payload === "object"
@@ -443,7 +443,7 @@ export class AtHomeClient {
   ): Promise<RequestInit> {
     const candidate = authorization ?? this.defaultMutationAuthorization;
     if (!candidate) {
-      throw new AtHomeApiError(
+      throw new HomeApiError(
         "key_custody_required",
         "A mutation signer is required for this operation",
       );
@@ -454,7 +454,7 @@ export class AtHomeClient {
       input,
     );
     if (!signedAuthorization) {
-      throw new AtHomeApiError(
+      throw new HomeApiError(
         "key_custody_required",
         "A mutation signer is required for this operation",
       );
@@ -894,60 +894,60 @@ export class AtHomeClient {
   }
 }
 
-export function createAtHomeClient(
+export function createHomeClient(
   baseUrl: string,
   fetchImpl?: typeof fetch,
   defaultMutationAuthorization?: MutationAuthorizationInput,
-): AtHomeClient {
-  return new AtHomeClient(
+): HomeClient {
+  return new HomeClient(
     baseUrl,
     fetchImpl ?? fetch,
     defaultMutationAuthorization,
   );
 }
 
-export function createIdentity(client: AtHomeClient, id: string) {
+export function createIdentity(client: HomeClient, id: string) {
   return client.createIdentity(id);
 }
 
 export function reserveNamespace(
-  client: AtHomeClient,
+  client: HomeClient,
   id: string,
   authorization?: MutationAuthorizationInput,
 ) {
   return client.reserveNamespace(id, authorization);
 }
 
-export function getReadiness(client: AtHomeClient) {
+export function getReadiness(client: HomeClient) {
   return client.getReadiness();
 }
 
-export function getStatus(client: AtHomeClient) {
+export function getStatus(client: HomeClient) {
   return client.getStatus();
 }
 
-export function resolveName(client: AtHomeClient, name: string) {
+export function resolveName(client: HomeClient, name: string) {
   return client.resolve(name);
 }
 
-export function listIdentityEvents(client: AtHomeClient, id: string) {
+export function listIdentityEvents(client: HomeClient, id: string) {
   return client.listIdentityEvents(id);
 }
 
-export function listWitnessReceipts(client: AtHomeClient, id: string) {
+export function listWitnessReceipts(client: HomeClient, id: string) {
   return client.listWitnessReceipts(id);
 }
 
-export function getRevocationState(client: AtHomeClient, id: string) {
+export function getRevocationState(client: HomeClient, id: string) {
   return client.getRevocationState(id);
 }
 
-export function listAuditEvents(client: AtHomeClient) {
+export function listAuditEvents(client: HomeClient) {
   return client.listAuditEvents();
 }
 
 export function issueCapabilityToken(
-  client: AtHomeClient,
+  client: HomeClient,
   identityId: string,
   input: {
     subject: string;
@@ -963,7 +963,7 @@ export function issueCapabilityToken(
 }
 
 export function revokeAgent(
-  client: AtHomeClient,
+  client: HomeClient,
   identityId: string,
   agentId: string,
   authorization?: MutationAuthorizationInput,
@@ -972,7 +972,7 @@ export function revokeAgent(
 }
 
 export function revokeCapabilityToken(
-  client: AtHomeClient,
+  client: HomeClient,
   identityId: string,
   tokenId: string,
   authorization?: MutationAuthorizationInput,
@@ -981,7 +981,7 @@ export function revokeCapabilityToken(
 }
 
 export function revokeKey(
-  client: AtHomeClient,
+  client: HomeClient,
   identityId: string,
   keyId: string,
   authorization?: MutationAuthorizationInput,
@@ -990,7 +990,7 @@ export function revokeKey(
 }
 
 export function rotateRootKey(
-  client: AtHomeClient,
+  client: HomeClient,
   identityId: string,
   authorization?: MutationAuthorizationInput,
 ) {
@@ -998,7 +998,7 @@ export function rotateRootKey(
 }
 
 export function suspendNamespace(
-  client: AtHomeClient,
+  client: HomeClient,
   identityId: string,
   input: { reason?: string } = {},
   authorization?: MutationAuthorizationInput,
@@ -1007,7 +1007,7 @@ export function suspendNamespace(
 }
 
 export function restoreNamespace(
-  client: AtHomeClient,
+  client: HomeClient,
   identityId: string,
   input: { reason?: string } = {},
   authorization?: MutationAuthorizationInput,
@@ -1016,7 +1016,7 @@ export function restoreNamespace(
 }
 
 export function transferNamespace(
-  client: AtHomeClient,
+  client: HomeClient,
   identityId: string,
   input: { reason?: string } = {},
   authorization?: MutationAuthorizationInput,
@@ -1025,7 +1025,7 @@ export function transferNamespace(
 }
 
 export function recoverNamespace(
-  client: AtHomeClient,
+  client: HomeClient,
   identityId: string,
   input: { reason?: string } = {},
   authorization?: MutationAuthorizationInput,
@@ -1034,7 +1034,7 @@ export function recoverNamespace(
 }
 
 export function verifyCapability(
-  client: AtHomeClient,
+  client: HomeClient,
   token: CapabilityToken,
   permission: string,
   expectedAudience?: string,
@@ -1043,7 +1043,7 @@ export function verifyCapability(
 }
 
 export function verifySignedRequest(
-  client: AtHomeClient,
+  client: HomeClient,
   request: SignedRequest,
   body?: unknown,
   expectedAudience?: string,

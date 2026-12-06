@@ -11,21 +11,21 @@ import {
 
 async function setup(backend: RegistryBackend) {
   const registry = new IdentityRegistry(backend);
-  await registry.createIdentity("krav@atHome");
-  await registry.registerAgent("krav@atHome", {
+  await registry.createIdentity("krav@home");
+  await registry.registerAgent("krav@home", {
     id: "foreman@krav",
     allowedCapabilities: ["email:draft"],
     deniedCapabilities: [],
     endpoint: "https://example.test/foreman",
   });
-  const token = await registry.issueCapabilityToken("krav@atHome", {
+  const token = await registry.issueCapabilityToken("krav@home", {
     subject: "foreman@krav",
     permissions: ["email:draft"],
   });
   const sign = () =>
-    registry.signRequest("krav@atHome", {
+    registry.signRequest("krav@home", {
       actor: "foreman@krav",
-      issuer: "krav@atHome",
+      issuer: "krav@home",
       capabilityToken: token,
       method: "POST",
       path: "/emails/draft",
@@ -54,7 +54,7 @@ describe.each([
       const request = await sign();
       const results = await Promise.all(
         Array.from({ length: 25 }, () =>
-          registry.verifyRequest("krav@atHome", request, { body: { s: "hi" } }),
+          registry.verifyRequest("krav@home", request, { body: { s: "hi" } }),
         ),
       );
       expect(results.filter((r) => r.ok)).toHaveLength(1);
@@ -73,13 +73,13 @@ describe.each([
       const requests = await Promise.all(Array.from({ length: 50 }, sign));
       const results = await Promise.all(
         requests.map((r) =>
-          registry.verifyRequest("krav@atHome", r, { body: { s: "hi" } }),
+          registry.verifyRequest("krav@home", r, { body: { s: "hi" } }),
         ),
       );
       expect(results.every((r) => r.ok)).toBe(true);
       const again = await Promise.all(
         requests.map((r) =>
-          registry.verifyRequest("krav@atHome", r, { body: { s: "hi" } }),
+          registry.verifyRequest("krav@home", r, { body: { s: "hi" } }),
         ),
       );
       expect(again.every((r) => r.code === "nonce_replayed")).toBe(true);

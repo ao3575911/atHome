@@ -1,15 +1,11 @@
 import type { MutationAuthorizationDraft } from "@ao3575911/protocol";
-import {
-  createExternalMutationSigner,
-  createAtHomeClient,
-} from "@ao3575911/sdk";
+import { createExternalMutationSigner, createHomeClient } from "@ao3575911/sdk";
 
-const apiBaseUrl =
-  process.env["ATHOME_API_BASE_URL"] ?? "http://127.0.0.1:3000";
-const identityId = process.env["ATHOME_IDENTITY_ID"] ?? "krav@home";
-const currentRootKeyId = process.env["ATHOME_ROOT_KEY_ID"] ?? "root";
+const apiBaseUrl = process.env["HOME_API_BASE_URL"] ?? "http://127.0.0.1:3000";
+const identityId = process.env["HOME_IDENTITY_ID"] ?? "krav@home";
+const currentRootKeyId = process.env["HOME_ROOT_KEY_ID"] ?? "root";
 const signerUrl =
-  process.env["ATHOME_EXTERNAL_SIGNER_URL"] ??
+  process.env["HOME_EXTERNAL_SIGNER_URL"] ??
   "http://127.0.0.1:8787/sign-mutation";
 
 async function signWithCurrentRoot(
@@ -39,7 +35,7 @@ async function signWithCurrentRoot(
 }
 
 async function main(): Promise<void> {
-  const client = createAtHomeClient(apiBaseUrl);
+  const client = createHomeClient(apiBaseUrl);
   const signer = createExternalMutationSigner({
     identityId,
     keyId: currentRootKeyId,
