@@ -60,7 +60,7 @@ describe("A1 identity core", () => {
     const document = await signIdentityDocument(
       {
         version: "a1",
-        id: "alice@atHome",
+        id: "alice@home",
         keys: [key],
         createdAt: "2026-01-01T00:00:00.000Z",
         updatedAt: "2026-01-01T00:00:00.000Z",
@@ -86,7 +86,7 @@ describe("A1 identity core", () => {
     expect(
       identityDocumentSchema.safeParse({
         version: "a1",
-        id: "alice@atHome",
+        id: "alice@home",
         keys: [
           {
             id: "root",
@@ -105,7 +105,7 @@ describe("A1 identity core", () => {
     expect(
       identityDocumentSchema.safeParse({
         version: "a1",
-        id: "alice@atHome",
+        id: "alice@home",
         keys: [
           {
             id: "root",
@@ -150,7 +150,7 @@ describe("A1 identity core", () => {
     const document = await signIdentityDocument(
       {
         version: "a1",
-        id: "alice@atHome",
+        id: "alice@home",
         keys: [key],
         createdAt: "2026-01-01T00:00:00.000Z",
         updatedAt: "2026-01-01T00:00:00.000Z",
@@ -183,7 +183,7 @@ describe("A1 identity core", () => {
     const document = await signIdentityDocument(
       {
         version: "a1",
-        id: "alice@atHome",
+        id: "alice@home",
         keys: [key],
         createdAt: "2026-01-01T00:00:00.000Z",
         updatedAt: "2026-01-01T00:00:00.000Z",

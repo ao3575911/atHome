@@ -5,15 +5,15 @@
 
 ## Context
 
-atHome already signs manifests, capability tokens, requests, and mutation
+Home already signs manifests, capability tokens, requests, and mutation
 authorizations with Ed25519 over recursively key-sorted JSON. vouch-id adds
 offline attestations, while dark-swan adds portable proof cards and rotating
 human-facing handles. Their concepts are useful, but their public-key
-serializations and wire formats are not interchangeable with atHome's
+serializations and wire formats are not interchangeable with Home's
 established formats.
 
 Changing an existing signed field changes the bytes covered by its signature.
-Therefore A1 defines an additive envelope and leaves current atHome wire
+Therefore A1 defines an additive envelope and leaves current Home wire
 formats unchanged.
 
 ## Decision
@@ -26,15 +26,15 @@ signature is optional because identity documents may be assembled before a
 custody provider signs them. A signed document uses the same signature
 envelope described below.
 
-`@athome/identity-core` accepts these public-key encodings:
+`@home/identity-core` accepts these public-key encodings:
 
 | Encoding          | Use                                                                  |
 | ----------------- | -------------------------------------------------------------------- |
-| `spki-der-base64` | Default. This is atHome's existing public-key representation.        |
+| `spki-der-base64` | Default. This is Home's existing public-key representation.          |
 | `raw-base64url`   | Explicit interoperation adapter for raw 32-byte Ed25519 public keys. |
 
 `Ed25519` is the only A1 signature algorithm. Private-key input to the local
-signer is PKCS#8 DER base64, matching atHome's current implementation. The
+signer is PKCS#8 DER base64, matching Home's current implementation. The
 core package does not persist keys, and production callers should provide a
 custody-backed signer rather than exporting a private key.
 
@@ -88,7 +88,7 @@ stable identity identifier.
 ## Compatibility
 
 No `IdentityManifest`, `CapabilityToken`, `SignedRequest`, or mutation
-authorization field changes in this decision. Existing atHome manifests use
+authorization field changes in this decision. Existing Home manifests use
 the `spki-der-base64` representation and continue to be verified by
 `@ao3575911/protocol`. A future adapter may construct an A1 document from a
 manifest, but it must be a new signed artifact rather than a reinterpretation

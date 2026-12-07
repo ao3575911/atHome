@@ -1,8 +1,5 @@
 import type { MutationAuthorizationDraft } from "@ao3575911/protocol";
-import {
-  createExternalMutationSigner,
-  createAtHomeClient,
-} from "@ao3575911/sdk";
+import { createExternalMutationSigner, createHomeClient } from "@ao3575911/sdk";
 
 export interface BrowserExternalSignerOptions {
   apiBaseUrl: string;
@@ -39,7 +36,7 @@ async function requestBrowserSignature(
 export async function registerBrowserExternalSignerService(
   options: BrowserExternalSignerOptions,
 ): Promise<void> {
-  const client = createAtHomeClient(options.apiBaseUrl);
+  const client = createHomeClient(options.apiBaseUrl);
   const signer = createExternalMutationSigner({
     identityId: options.identityId,
     keyId: options.rootKeyId,

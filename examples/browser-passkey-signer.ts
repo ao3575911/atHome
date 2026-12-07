@@ -1,20 +1,20 @@
 /**
  * Browser passkey signer demo.
  *
- * Demonstrates using a WebAuthn passkey credential to sign atHome mutation
+ * Demonstrates using a WebAuthn passkey credential to sign Home mutation
  * authorization headers in the browser — no raw private key is ever exposed
  * to the SDK or the page.
  *
  * Prerequisites:
  *   - The user has a registered WebAuthn credential whose public key was
- *     provisioned into their atHome identity manifest.
+ *     provisioned into their Home identity manifest.
  *   - The page is served over HTTPS (WebAuthn requirement).
  *   - `navigator.credentials` is available.
  */
 
 import {
   createPasskeyMutationSigner,
-  createAtHomeClient,
+  createHomeClient,
   type MutationAuthorization,
   type ServiceEndpoint,
 } from "@ao3575911/sdk";
@@ -71,7 +71,7 @@ export async function registerServiceWithPasskey(
   options: PasskeySignerOptions,
   service: ServiceEndpoint,
 ): Promise<void> {
-  const client = createAtHomeClient(options.apiBaseUrl);
+  const client = createHomeClient(options.apiBaseUrl);
 
   const signer = createPasskeyMutationSigner({
     identityId: options.identityId,
@@ -85,7 +85,7 @@ export async function registerServiceWithPasskey(
 
 /**
  * Registers a recovery method (e.g. a backup passkey credential) using the
- * primary passkey signer. Uses the raw fetch path since AtHomeClient does not
+ * primary passkey signer. Uses the raw fetch path since HomeClient does not
  * yet expose typed recovery-method helpers.
  */
 export async function registerRecoveryMethodWithPasskey(

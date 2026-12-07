@@ -109,7 +109,7 @@ Recovery should not depend on an API returning private material.
 
 ## Demo / Dev Only
 
-The current `ATHOME_DEMO_PRIVATE_KEY_EXPORT` path is only for local bootstrap and developer walkthroughs.
+The current `HOME_DEMO_PRIVATE_KEY_EXPORT` path is only for local bootstrap and developer walkthroughs.
 
 Production must not rely on:
 

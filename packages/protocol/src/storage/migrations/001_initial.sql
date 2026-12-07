@@ -1,4 +1,4 @@
--- atHome registry schema — initial migration
+-- Home registry schema — initial migration
 -- Compatible with PostgreSQL 14+.
 
 CREATE TABLE IF NOT EXISTS namespaces (

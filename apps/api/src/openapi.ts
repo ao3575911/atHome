@@ -186,7 +186,7 @@ export function enhanceOpenApiDocument(
     components.securitySchemes !== null
       ? (components.securitySchemes as Record<string, unknown>)
       : {}),
-    AtHomeMutationAuthorization: {
+    HomeMutationAuthorization: {
       type: "apiKey",
       in: "header",
       name: "x-home-authorization",
@@ -206,7 +206,7 @@ export function enhanceOpenApiDocument(
       operation.summary ??= metadata.summary;
       operation.tags ??= metadata.tags;
       if (metadata.mutation) {
-        operation.security ??= [{ AtHomeMutationAuthorization: [] }];
+        operation.security ??= [{ HomeMutationAuthorization: [] }];
       }
     }
   }

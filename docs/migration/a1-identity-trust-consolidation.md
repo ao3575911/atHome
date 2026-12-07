@@ -3,7 +3,7 @@
 ## Goal and boundaries
 
 A1 creates stable boundaries for adjacent identity concepts without importing
-or vendoring donor repositories. It preserves atHome's local-first behavior:
+or vendoring donor repositories. It preserves Home's local-first behavior:
 existing manifests, capability tokens, signed requests, mutation
 authorizations, and route-permission behavior continue unchanged.
 
@@ -13,12 +13,12 @@ identity-core ──> creator-proof ──> registry-client
        └─────────────────┴──────────────> CLI / opt-in policy hook
 ```
 
-| Package                   | Responsibility                                                | Not responsible for                    |
-| ------------------------- | ------------------------------------------------------------- | -------------------------------------- |
-| `@athome/identity-core`   | A1 identity keys, canonical bytes, Ed25519 signing interfaces | Key storage or production key export   |
-| `@athome/creator-proof`   | Local proof validation, trust-anchor and revocation checks    | Publishing or resolving proofs         |
-| `@athome/registry-client` | Typed remote lookup and explicit failure states               | Making a registry available or trusted |
-| `@athome/cli`             | Public-key onboarding and proof/registry verification         | Generating or persisting private keys  |
+| Package                 | Responsibility                                                | Not responsible for                    |
+| ----------------------- | ------------------------------------------------------------- | -------------------------------------- |
+| `@home/identity-core`   | A1 identity keys, canonical bytes, Ed25519 signing interfaces | Key storage or production key export   |
+| `@home/creator-proof`   | Local proof validation, trust-anchor and revocation checks    | Publishing or resolving proofs         |
+| `@home/registry-client` | Typed remote lookup and explicit failure states               | Making a registry available or trusted |
+| `@home/cli`             | Public-key onboarding and proof/registry verification         | Generating or persisting private keys  |
 
 The `schemas/` directory contains provisional JSON Schema 2020-12 contracts.
 They are not replacements for `IdentityManifest` or `CapabilityToken`.
@@ -26,9 +26,9 @@ They are not replacements for `IdentityManifest` or `CapabilityToken`.
 ## Integration sequence
 
 1. Adopt the A1 JSON schema only for new A1 documents.
-2. Use `@athome/identity-core` to sign or verify a new A1 artifact.
+2. Use `@home/identity-core` to sign or verify a new A1 artifact.
 3. Bind creator-proof issuers to locally configured trust anchors.
-4. Optionally resolve a proof with `@athome/registry-client`; verify the
+4. Optionally resolve a proof with `@home/registry-client`; verify the
    returned proof locally before use.
 5. Add `createCreatorProofPolicy()` to a request only where a route requires
    creator proof. Existing `canPerform()` grants and explicit deny precedence
@@ -42,7 +42,7 @@ verify.
 ## Compatibility guarantees
 
 - Existing public APIs and protocol signatures are unchanged.
-- atHome's existing `spki-der-base64` Ed25519 key representation is the A1
+- Home's existing `spki-der-base64` Ed25519 key representation is the A1
   default.
 - Offline capability and request verification does not call a registry.
 - A registry outage, malformed response, stale record, or untrusted proof is
@@ -55,7 +55,7 @@ verify.
 Run the workspace CLI with:
 
 ```bash
-npm run start -w @athome/cli -- identity init alice@atHome \
+npm run start -w @home/cli -- identity init alice@home \
   --public-key <spki-der-base64> --output alice.identity.json
 ```
 
@@ -82,7 +82,7 @@ signature verification succeeds.
 vouch-id informs the offline attestation and independently configured issuer
 trust model. dark-swan informs portable proof documents and optional
 human-facing pseudonyms. Neither project's wire format, deterministic seed
-mode, local registry implementation, or CLI code is imported into atHome.
+mode, local registry implementation, or CLI code is imported into Home.
 
 ## Follow-up decisions
 

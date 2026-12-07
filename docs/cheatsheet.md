@@ -1,4 +1,4 @@
-# atHome API Cheat Sheet
+# Home API Cheat Sheet
 
 Copy-paste guide for running the local API, registering an identity, registering services/agents, issuing capability tokens, and verifying signed requests.
 
@@ -19,7 +19,7 @@ If `jq` is missing, install it or manually copy values from the JSON responses.
 Open terminal 1:
 
 ```bash
-ATHOME_DEMO_PRIVATE_KEY_EXPORT=true npm run dev
+HOME_DEMO_PRIVATE_KEY_EXPORT=true npm run dev
 ```
 
 The API listens on:
@@ -42,7 +42,7 @@ Open terminal 2:
 
 ```bash
 export API='http://127.0.0.1:3000'
-export IDENTITY='krav@atHome'
+export IDENTITY='krav@home'
 export SERVICE_ID='agent@krav'
 export AGENT_ID='foreman@krav'
 ```
@@ -220,7 +220,7 @@ Expected successful result:
 This signs a service request using the agent private key.
 
 ```bash
-REQUEST_JSON=$(BODY_VALUE='{"subject":"Hello from atHome","message":"Draft this email."}' npx tsx -e '
+REQUEST_JSON=$(BODY_VALUE='{"subject":"Hello from Home","message":"Draft this email."}' npx tsx -e '
   import { createSignedRequest, randomNonce } from "@ao3575911/protocol";
 
   const token = JSON.parse(process.env.TOKEN_JSON!);
@@ -251,7 +251,7 @@ VERIFY_REQUEST_BODY=$(jq -nc \
   --arg audience "$SERVICE_ID" \
   '{
     request:$request,
-    body:{subject:"Hello from atHome",message:"Draft this email."},
+    body:{subject:"Hello from Home",message:"Draft this email."},
     expectedAudience:$audience
   }')
 
@@ -409,7 +409,7 @@ curl -s "$API/registry/freshness?identityId=$IDENTITY" | jq
 `createWebCryptoMutationSigner` keeps the private key inside the WebCrypto key store — it is never exposed as a hex string.
 
 ```ts
-import { AtHomeClient, createWebCryptoMutationSigner } from "@ao3575911/sdk";
+import { HomeClient, createWebCryptoMutationSigner } from "@ao3575911/sdk";
 
 // Generate a non-extractable key in the WebCrypto key store
 const keyPair = await crypto.subtle.generateKey(
@@ -419,13 +419,13 @@ const keyPair = await crypto.subtle.generateKey(
 );
 
 const signer = createWebCryptoMutationSigner({
-  issuer: "krav@atHome",
+  issuer: "krav@home",
   signatureKeyId: "root",
   cryptoKey: keyPair.privateKey,
 });
 
-const client = new AtHomeClient({ baseUrl: "http://127.0.0.1:3000", signer });
-await client.registerService("krav@atHome", {
+const client = new HomeClient({ baseUrl: "http://127.0.0.1:3000", signer });
+await client.registerService("krav@home", {
   id: "agent@krav",
   type: "agent",
   endpoint: "https://demo.local/agent",
@@ -438,10 +438,10 @@ await client.registerService("krav@atHome", {
 `createExternalMutationSigner` accepts any async function that signs bytes — suitable for KMS, HSM, passkey, or hardware wallet integrations.
 
 ```ts
-import { AtHomeClient, createExternalMutationSigner } from "@ao3575911/sdk";
+import { HomeClient, createExternalMutationSigner } from "@ao3575911/sdk";
 
 const signer = createExternalMutationSigner({
-  issuer: "krav@atHome",
+  issuer: "krav@home",
   signatureKeyId: "root",
   sign: async (payload: Uint8Array): Promise<Uint8Array> => {
     // Call your KMS/HSM/hardware wallet here
@@ -449,7 +449,7 @@ const signer = createExternalMutationSigner({
   },
 });
 
-const client = new AtHomeClient({ baseUrl: "http://127.0.0.1:3000", signer });
+const client = new HomeClient({ baseUrl: "http://127.0.0.1:3000", signer });
 ```
 
 ## 22. Use a passkey mutation signer (WebAuthn / browser)
@@ -457,10 +457,10 @@ const client = new AtHomeClient({ baseUrl: "http://127.0.0.1:3000", signer });
 `createPasskeyMutationSigner` delegates signing to a `requestAssertion` callback — suitable for WebAuthn authenticators, hardware security keys, or any external signer that provides raw Ed25519 bytes.
 
 ```ts
-import { AtHomeClient, createPasskeyMutationSigner } from "@ao3575911/sdk";
+import { HomeClient, createPasskeyMutationSigner } from "@ao3575911/sdk";
 
 const signer = createPasskeyMutationSigner({
-  issuer: "krav@atHome",
+  issuer: "krav@home",
   signatureKeyId: "root",
   requestAssertion: async (payload: Uint8Array): Promise<Uint8Array> => {
     // Call navigator.credentials.get() or your WebAuthn library here.
@@ -472,8 +472,8 @@ const signer = createPasskeyMutationSigner({
   },
 });
 
-const client = new AtHomeClient({ baseUrl: "http://127.0.0.1:3000", signer });
-await client.rotateRootKey("krav@atHome");
+const client = new HomeClient({ baseUrl: "http://127.0.0.1:3000", signer });
+await client.rotateRootKey("krav@home");
 ```
 
 The private key never leaves the authenticator. For non-browser environments (hardware wallets, KMS), use `createExternalMutationSigner` or `KmsKeyCustodyAdapter` instead.
@@ -618,7 +618,7 @@ Example: `POST /widgets/create` becomes `custom:post:widgets:create`.
 
 ## Production notes
 
-- Do not enable `ATHOME_DEMO_PRIVATE_KEY_EXPORT` outside local demo/dev.
+- Do not enable `HOME_DEMO_PRIVATE_KEY_EXPORT` outside local demo/dev.
 - `POST /identities` is bootstrap-only and blocked in production.
 - Production custody should use WebAuthn/passkeys, client-side signing, KMS, or HSM boundaries.
 - Revocation/transparency is currently local-first; see the production design docs for the distributed model.

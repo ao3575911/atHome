@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Turn the local-first atHome MVP into a cleaner v0.3-ready foundation with a real registry backend abstraction, revocation transparency proofs, production key-custody boundaries, and stable OpenAPI output for SDK generation.
+**Goal:** Turn the local-first Home MVP into a cleaner v0.3-ready foundation with a real registry backend abstraction, revocation transparency proofs, production key-custody boundaries, and stable OpenAPI output for SDK generation.
 
 **Architecture:** Keep the current protocol package as the source of truth, but split it into explicit backend, witness, and custody seams. The local JSON store remains the default adapter for development, while the API only talks to abstractions that can later point at an external registry, witness service, or KMS/WebAuthn provider. The OpenAPI document stays Fastify-generated, then gets normalized into stable component names before being served.
 
@@ -32,7 +32,7 @@ describe("registry backend events", () => {
   it("appends revocation events and materializes revoked state", async () => {
     const backend = createMemoryRegistryBackend();
 
-    await backend.appendEvent("krav@atHome", {
+    await backend.appendEvent("krav@home", {
       id: "evt_1",
       type: "token.revoked",
       subjectId: "token-123",
@@ -43,7 +43,7 @@ describe("registry backend events", () => {
       signature: "sig",
     });
 
-    const revocation = await backend.getRevocationState("krav@atHome");
+    const revocation = await backend.getRevocationState("krav@home");
     expect(revocation.revokedCapabilityTokens["token-123"]).toBeDefined();
   });
 });
@@ -117,7 +117,7 @@ describe("witness service", () => {
   it("returns a signed receipt for a revocation proof", async () => {
     const witness = createLocalWitnessService();
     const receipt = await witness.recordRevocation({
-      identityId: "krav@atHome",
+      identityId: "krav@home",
       kind: "token",
       subjectId: "token-123",
       revokedAt: "2026-05-11T00:00:00.000Z",

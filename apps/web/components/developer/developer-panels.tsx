@@ -135,7 +135,7 @@ const SERVICE_TYPES = [
   "custom",
 ] as const;
 
-export function PlaygroundPanel({ name = "krav@atHome" }: { name?: string }) {
+export function PlaygroundPanel({ name = "krav@home" }: { name?: string }) {
   const [tab, setTab] = useState<PlaygroundTab>("resolve");
 
   // Resolve tab state
@@ -299,7 +299,7 @@ export function PlaygroundPanel({ name = "krav@atHome" }: { name?: string }) {
                     <Input
                       value={identityId}
                       onChange={(e) => setIdentityId(e.target.value)}
-                      placeholder="krav@atHome"
+                      placeholder="krav@home"
                     />
                   </div>
                   <div>
@@ -562,7 +562,7 @@ export function DocsPanel() {
             </CardHeader>
             <CardContent>
               <pre className="overflow-x-auto rounded-2xl bg-navy-950 p-5 text-sm leading-7 text-blue-50">
-                <code>{`const client = createAtHomeClient("http://127.0.0.1:3000");\n\nawait client.resolve("alex@atHome");`}</code>
+                <code>{`const client = createHomeClient("http://127.0.0.1:3000");\n\nawait client.resolve("alex@home");`}</code>
               </pre>
             </CardContent>
           </Card>
@@ -616,7 +616,7 @@ export function DeveloperQuickstart() {
       </CardHeader>
       <CardContent>
         <pre className="overflow-x-auto rounded-2xl bg-navy-950 p-5 text-sm leading-7 text-blue-50">
-          <code>{`import { createAtHomeClient } from "@ao3575911/sdk";\n\nconst client = createAtHomeClient("http://127.0.0.1:3000");\n\nconst profile = await client.resolve("alex@atHome");`}</code>
+          <code>{`import { createHomeClient } from "@ao3575911/sdk";\n\nconst client = createHomeClient("http://127.0.0.1:3000");\n\nconst profile = await client.resolve("alex@home");`}</code>
         </pre>
       </CardContent>
     </Card>

@@ -8,7 +8,7 @@
 | A1 identity document | Untrusted transport/storage | Verify the envelope against a bound trusted key                                     |
 | Creator proof        | Untrusted transport/storage | Validate schema, issuer/key anchor, timestamps, signature, and revocation           |
 | Registry response    | Remote service              | Treat as optional, stale/unavailable/untrusted until local verification succeeds    |
-| Capability request   | atHome protocol             | Preserve existing signature, capability, explicit-deny, timestamp, and nonce checks |
+| Capability request   | Home protocol               | Preserve existing signature, capability, explicit-deny, timestamp, and nonce checks |
 
 ## Threats and mitigations
 
@@ -27,7 +27,7 @@
 
 1. A signature envelope identifies a key; it does not make the key trusted.
 2. A registry result is data, never an authorization decision.
-3. No A1 component weakens atHome's explicit deny precedence.
+3. No A1 component weakens Home's explicit deny precedence.
 4. No A1 component changes legacy signed payload bytes.
 5. Failure to parse, fetch, validate, or verify fails closed for the A1
    operation.

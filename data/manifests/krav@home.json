@@ -1,11 +1,11 @@
 {
-  "id": "krav@atHome",
+  "id": "krav@home",
   "version": "1.0.0",
   "publicKeys": [
     {
       "id": "root",
       "type": "ed25519",
-      "publicKey": "MCowBQYDK2VwAyEAfJ/3HIMk2r51sWZxBCENL/6C/BjZM9bkHvuQYmSTTuk=",
+      "publicKey": "MCowBQYDK2VwAyEAr/B+SFUYfGvp78JUY5TxwZhVN0aeGluc8hiJFwEpC2Q=",
       "purpose": "root",
       "status": "active",
       "createdAt": "2026-05-11T14:14:40.190Z"
@@ -29,7 +29,7 @@
   "agents": [
     {
       "id": "foreman@krav",
-      "owner": "krav@atHome",
+      "owner": "krav@home",
       "publicKeyId": "foreman@krav#agent",
       "endpoint": "https://demo.local/foreman",
       "allowedCapabilities": [
@@ -49,5 +49,5 @@
   "claims": [],
   "updatedAt": "2026-05-11T14:14:40.202Z",
   "signatureKeyId": "root",
-  "signature": "uLEb52VYeYdpehsTCWkrnW7mD0kedG3n0bA5fhowYXwiRuz5hNWccl/bYPjcLJ5/TDyc4DzC/XLKyAr+x7OPBg=="
+  "signature": "Ti7amSjcrmtJKwvdGdc8/LNexuBzZYPkgTo0sSPK7xucnJ5YMlnRd3xzg+IzszMaHSXDD9ZMjlUkyTkqK49aDg=="
 }

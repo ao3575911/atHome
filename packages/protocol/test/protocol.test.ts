@@ -86,56 +86,52 @@ describe("identity policy", () => {
     const { registry, dir } = await createTempRegistry();
 
     try {
-      await registry.createIdentity("krav@atHome");
-      await registry.registerService("krav@atHome", {
+      await registry.createIdentity("krav@home");
+      await registry.registerService("krav@home", {
         id: "agent@krav",
         type: "agent",
         endpoint: "https://example.test/agent",
       });
-      const agent = await registry.registerAgent("krav@atHome", {
+      const agent = await registry.registerAgent("krav@home", {
         id: "foreman@krav",
         allowedCapabilities: ["profile:read", "email:draft", "logs:analyze"],
         deniedCapabilities: ["payment:send", "vault:delete", "social:post"],
         endpoint: "https://example.test/foreman",
       });
 
-      const token = await registry.issueCapabilityToken("krav@atHome", {
+      const token = await registry.issueCapabilityToken("krav@home", {
         subject: "foreman@krav",
         permissions: ["profile:read", "email:draft", "logs:analyze"],
         denied: ["payment:send", "vault:delete", "social:post"],
         ttlSeconds: 3600,
       });
 
-      const request = await registry.signRequest("krav@atHome", {
+      const request = await registry.signRequest("krav@home", {
         actor: "foreman@krav",
-        issuer: "krav@atHome",
+        issuer: "krav@home",
         capabilityToken: token,
         method: "POST",
         path: "/emails/draft",
         body: { subject: "Hello", message: "Draft this email." },
       });
 
-      const success = await registry.verifyRequest("krav@atHome", request, {
+      const success = await registry.verifyRequest("krav@home", request, {
         body: { subject: "Hello", message: "Draft this email." },
       });
       expect(success.ok).toBe(true);
 
-      const deniedRequest = await registry.signRequest("krav@atHome", {
+      const deniedRequest = await registry.signRequest("krav@home", {
         actor: "foreman@krav",
-        issuer: "krav@atHome",
+        issuer: "krav@home",
         capabilityToken: token,
         method: "POST",
         path: "/payments/send",
         body: { amount: 25 },
       });
 
-      const denied = await registry.verifyRequest(
-        "krav@atHome",
-        deniedRequest,
-        {
-          body: { amount: 25 },
-        },
-      );
+      const denied = await registry.verifyRequest("krav@home", deniedRequest, {
+        body: { amount: 25 },
+      });
       expect(denied.ok).toBe(false);
       expect(denied.code).toBe("permission_denied");
 
@@ -152,27 +148,24 @@ describe("identity policy", () => {
     const { registry, dir } = await createTempRegistry();
 
     try {
-      await registry.createIdentity("alice@atHome");
-      const agent = await registry.registerAgent("alice@atHome", {
+      await registry.createIdentity("alice@home");
+      const agent = await registry.registerAgent("alice@home", {
         id: "assistant@alice",
         allowedCapabilities: ["email:draft", "profile:read"],
         deniedCapabilities: ["payment:send", "vault:delete"],
       });
 
-      const audienceToken = await registry.issueCapabilityToken(
-        "alice@atHome",
-        {
-          subject: "assistant@alice",
-          permissions: ["email:draft", "profile:read"],
-          denied: ["payment:send"],
-          audience: "inbox@alice",
-          ttlSeconds: 3600,
-        },
-      );
+      const audienceToken = await registry.issueCapabilityToken("alice@home", {
+        subject: "assistant@alice",
+        permissions: ["email:draft", "profile:read"],
+        denied: ["payment:send"],
+        audience: "inbox@alice",
+        ttlSeconds: 3600,
+      });
 
-      const inboxRequest = await registry.signRequest("alice@atHome", {
+      const inboxRequest = await registry.signRequest("alice@home", {
         actor: "assistant@alice",
-        issuer: "alice@atHome",
+        issuer: "alice@home",
         capabilityToken: audienceToken,
         method: "POST",
         path: "/inbox/messages",
@@ -183,7 +176,7 @@ describe("identity policy", () => {
       });
 
       const inboxVerification = await registry.verifyRequest(
-        "alice@atHome",
+        "alice@home",
         inboxRequest,
         {
           body: {
@@ -196,7 +189,7 @@ describe("identity policy", () => {
       expect(inboxVerification.ok).toBe(true);
 
       const vaultMismatch = await registry.verifyRequest(
-        "alice@atHome",
+        "alice@home",
         inboxRequest,
         {
           body: {
@@ -210,8 +203,8 @@ describe("identity policy", () => {
       expect(vaultMismatch.code).toBe("audience_mismatch");
 
       const audienceFailure = await registry.verifyCapability(
-        "alice@atHome",
-        await registry.issueCapabilityToken("alice@atHome", {
+        "alice@home",
+        await registry.issueCapabilityToken("alice@home", {
           subject: "assistant@alice",
           permissions: ["email:draft"],
           ttlSeconds: 3600,
@@ -223,7 +216,7 @@ describe("identity policy", () => {
       expect(audienceFailure.code).toBe("audience_required");
 
       const noAudienceToken = await registry.issueCapabilityToken(
-        "alice@atHome",
+        "alice@home",
         {
           subject: "assistant@alice",
           permissions: ["email:draft"],
@@ -231,29 +224,29 @@ describe("identity policy", () => {
         },
       );
       const unrestricted = await registry.verifyCapability(
-        "alice@atHome",
+        "alice@home",
         noAudienceToken,
         "email:draft",
       );
       expect(unrestricted.ok).toBe(true);
 
-      const revokedToken = await registry.issueCapabilityToken("alice@atHome", {
+      const revokedToken = await registry.issueCapabilityToken("alice@home", {
         subject: "assistant@alice",
         permissions: ["email:draft"],
         audience: "inbox@alice",
         ttlSeconds: 3600,
       });
-      await registry.revokeCapabilityToken("alice@atHome", revokedToken.id);
-      const revokedTokenRequest = await registry.signRequest("alice@atHome", {
+      await registry.revokeCapabilityToken("alice@home", revokedToken.id);
+      const revokedTokenRequest = await registry.signRequest("alice@home", {
         actor: "assistant@alice",
-        issuer: "alice@atHome",
+        issuer: "alice@home",
         capabilityToken: revokedToken,
         method: "POST",
         path: "/inbox/messages",
         body: { subject: "Hello", message: "Revoked later" },
       });
       const revokedTokenVerification = await registry.verifyRequest(
-        "alice@atHome",
+        "alice@home",
         revokedTokenRequest,
         {
           body: { subject: "Hello", message: "Revoked later" },
@@ -263,29 +256,29 @@ describe("identity policy", () => {
       expect(revokedTokenVerification.ok).toBe(false);
       expect(revokedTokenVerification.code).toBe("token_revoked");
 
-      await registry.createIdentity("bob@atHome");
-      await registry.registerAgent("bob@atHome", {
+      await registry.createIdentity("bob@home");
+      await registry.registerAgent("bob@home", {
         id: "assistant@bob",
         allowedCapabilities: ["email:draft"],
         deniedCapabilities: [],
       });
-      const bobToken = await registry.issueCapabilityToken("bob@atHome", {
+      const bobToken = await registry.issueCapabilityToken("bob@home", {
         subject: "assistant@bob",
         permissions: ["email:draft"],
         audience: "inbox@bob",
         ttlSeconds: 3600,
       });
-      const bobRequest = await registry.signRequest("bob@atHome", {
+      const bobRequest = await registry.signRequest("bob@home", {
         actor: "assistant@bob",
-        issuer: "bob@atHome",
+        issuer: "bob@home",
         capabilityToken: bobToken,
         method: "POST",
         path: "/inbox/messages",
         body: { subject: "Hello", message: "Route this message to Bob inbox." },
       });
-      await registry.revokeAgent("bob@atHome", "assistant@bob");
+      await registry.revokeAgent("bob@home", "assistant@bob");
       const revokedAgentVerification = await registry.verifyRequest(
-        "bob@atHome",
+        "bob@home",
         bobRequest,
         {
           body: {
@@ -298,21 +291,21 @@ describe("identity policy", () => {
       expect(revokedAgentVerification.ok).toBe(false);
       expect(revokedAgentVerification.code).toBe("agent_revoked");
 
-      await registry.createIdentity("carol@atHome");
-      const carolAgent = await registry.registerAgent("carol@atHome", {
+      await registry.createIdentity("carol@home");
+      const carolAgent = await registry.registerAgent("carol@home", {
         id: "assistant@carol",
         allowedCapabilities: ["email:draft"],
         deniedCapabilities: [],
       });
-      const carolToken = await registry.issueCapabilityToken("carol@atHome", {
+      const carolToken = await registry.issueCapabilityToken("carol@home", {
         subject: "assistant@carol",
         permissions: ["email:draft"],
         audience: "inbox@carol",
         ttlSeconds: 3600,
       });
-      const carolRequest = await registry.signRequest("carol@atHome", {
+      const carolRequest = await registry.signRequest("carol@home", {
         actor: "assistant@carol",
-        issuer: "carol@atHome",
+        issuer: "carol@home",
         capabilityToken: carolToken,
         method: "POST",
         path: "/inbox/messages",
@@ -322,11 +315,11 @@ describe("identity policy", () => {
         },
       });
       await registry.revokePublicKey(
-        "carol@atHome",
+        "carol@home",
         carolAgent.agent.publicKeyId,
       );
       const revokedKeyVerification = await registry.verifyRequest(
-        "carol@atHome",
+        "carol@home",
         carolRequest,
         {
           body: {
@@ -354,7 +347,7 @@ describe("identity policy", () => {
       createdAt: new Date().toISOString(),
     };
     const manifest: IdentityManifest = {
-      id: "demo@atHome",
+      id: "demo@home",
       version: "1.0.0",
       publicKeys: [publicKey],
       services: [],
@@ -451,18 +444,18 @@ describe("identity policy", () => {
     const { registry, dir } = await createTempRegistry();
 
     try {
-      const reserved = await registry.reserveNamespace("ops@atHome");
+      const reserved = await registry.reserveNamespace("ops@home");
       expect(
         reserved.manifest.claims.find(
           (entry) => entry.type === "namespace.status",
         )?.value,
       ).toBe("reserved");
 
-      const created = await registry.getManifest("ops@atHome");
-      expect(created?.id).toBe("ops@atHome");
+      const created = await registry.getManifest("ops@home");
+      expect(created?.id).toBe("ops@home");
 
       const suspended = await registry.suspendNamespace(
-        "ops@atHome",
+        "ops@home",
         "abuse investigation",
       );
       expect(
@@ -471,7 +464,7 @@ describe("identity policy", () => {
       ).toBe("suspended");
 
       const restored = await registry.restoreNamespace(
-        "ops@atHome",
+        "ops@home",
         "investigation cleared",
       );
       expect(
@@ -480,7 +473,7 @@ describe("identity policy", () => {
       ).toBe("active");
 
       const transferred = await registry.transferNamespace(
-        "ops@atHome",
+        "ops@home",
         "custody migration",
       );
       expect(transferred.manifest.signatureKeyId).toBe(
@@ -488,12 +481,12 @@ describe("identity policy", () => {
       );
 
       const recovered = await registry.recoverNamespace(
-        "ops@atHome",
+        "ops@home",
         "root key loss recovery",
       );
       expect(recovered.manifest.signatureKeyId).toBe(recovered.newRootKey.id);
 
-      const events = await registry.listEvents("ops@atHome");
+      const events = await registry.listEvents("ops@home");
       expect(events.map((event) => event.type)).toEqual(
         expect.arrayContaining([
           "namespace.reserved",
@@ -522,12 +515,12 @@ describe("identity policy", () => {
     const { registry, dir } = await createTempRegistry();
 
     try {
-      await registry.createIdentity("rotate@atHome");
+      await registry.createIdentity("rotate@home");
       const original = (await registry.getManifest(
-        "rotate@atHome",
+        "rotate@home",
       )) as IdentityManifest;
 
-      const rotation = await registry.rotateRootKey("rotate@atHome");
+      const rotation = await registry.rotateRootKey("rotate@home");
       const oldRoot = rotation.manifest.publicKeys.find(
         (entry) => entry.id === original.signatureKeyId,
       );
@@ -569,9 +562,9 @@ describe("identity policy", () => {
         ).ok,
       ).toBe(true);
 
-      await registry.revokePublicKey("rotate@atHome", original.signatureKeyId);
+      await registry.revokePublicKey("rotate@home", original.signatureKeyId);
       const revokedManifest = (await registry.getManifest(
-        "rotate@atHome",
+        "rotate@home",
       )) as IdentityManifest;
 
       expect(

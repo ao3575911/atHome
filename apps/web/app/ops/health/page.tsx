@@ -9,7 +9,7 @@ export default function OpsPageHealth() {
     <OpsShell title="Service Health">
       <div className="space-y-6">
         <HealthTable />
-        <RegistryFreshnessPanel identityId="krav@atHome" />
+        <RegistryFreshnessPanel identityId="krav@home" />
       </div>
     </OpsShell>
   );

@@ -63,7 +63,7 @@ describe("sdk hardening", () => {
   it("surfaces helper exports for revocation and signing", () => {
     const helperSurface = sdk as unknown as Record<string, unknown>;
 
-    expect(helperSurface.createAtHomeClient).toBeTypeOf("function");
+    expect(helperSurface.createHomeClient).toBeTypeOf("function");
     expect(helperSurface.getReadiness).toBeTypeOf("function");
     expect(helperSurface.getStatus).toBeTypeOf("function");
     expect(helperSurface.createSignedRequest).toBeTypeOf("function");
@@ -114,18 +114,18 @@ describe("sdk hardening", () => {
 
     try {
       await app.ready();
-      const client = sdk.createAtHomeClient(
+      const client = sdk.createHomeClient(
         "http://at-home.test",
         createFetchFromApp(app),
       );
       const bootstrapKeys = generateEd25519KeyPair();
       const bootstrapSigner = sdk.createInMemoryMutationSigner({
-        identityId: "custody@atHome",
+        identityId: "custody@home",
         privateKey: bootstrapKeys.privateKey,
       });
 
       const created = await client.createIdentity(
-        "custody@atHome",
+        "custody@home",
         bootstrapSigner,
       );
       expect(created.custody).toMatchObject({
@@ -144,12 +144,12 @@ describe("sdk hardening", () => {
 
     try {
       await app.ready();
-      const liveClient = sdk.createAtHomeClient(
+      const liveClient = sdk.createHomeClient(
         "http://at-home.test",
         createFetchFromApp(app),
       );
       const signer = sdk.createInMemoryMutationSigner({
-        identityId: "invalid@atHome",
+        identityId: "invalid@home",
         privateKey: generateEd25519KeyPair().privateKey,
       });
 
@@ -165,16 +165,13 @@ describe("sdk hardening", () => {
     }
   });
 
-  it("wraps network failures in AtHomeApiError", async () => {
-    const client = new sdk.AtHomeClient(
-      "https://api.example.test",
-      (async () => {
-        throw new TypeError("connection refused");
-      }) as typeof fetch,
-    );
+  it("wraps network failures in HomeApiError", async () => {
+    const client = new sdk.HomeClient("https://api.example.test", (async () => {
+      throw new TypeError("connection refused");
+    }) as typeof fetch);
 
     await expect(client.getStatus()).rejects.toMatchObject({
-      name: "AtHomeApiError",
+      name: "HomeApiError",
       code: "network_error",
       message: "connection refused",
     });
@@ -233,7 +230,7 @@ describe("sdk hardening", () => {
         { status: 503 },
       );
     }) as typeof fetch;
-    const client = new sdk.AtHomeClient("https://api.example.test", fetchImpl);
+    const client = new sdk.HomeClient("https://api.example.test", fetchImpl);
 
     await expect(client.getReadiness()).resolves.toEqual({ ok: true });
     await expect(sdk.getStatus(client)).resolves.toMatchObject({
@@ -245,9 +242,7 @@ describe("sdk hardening", () => {
       events: [{ id: "audit-1" }],
     });
     const failedEventsRequest = client.listIdentityEvents("missing@home");
-    await expect(failedEventsRequest).rejects.toBeInstanceOf(
-      sdk.AtHomeApiError,
-    );
+    await expect(failedEventsRequest).rejects.toBeInstanceOf(sdk.HomeApiError);
     await expect(failedEventsRequest).rejects.toMatchObject({
       code: "status_unavailable",
       statusCode: 503,
@@ -333,7 +328,7 @@ describe("sdk hardening", () => {
 
       return new Response("not found", { status: 404 });
     }) as typeof fetch;
-    const client = new sdk.AtHomeClient("https://api.example.test", fetchImpl);
+    const client = new sdk.HomeClient("https://api.example.test", fetchImpl);
 
     await expect(
       sdk.listIdentityEvents(client, "alice@home"),
@@ -374,15 +369,15 @@ describe("sdk hardening", () => {
 
     try {
       await app.ready();
-      const { rootKey } = await registry.createIdentity("external@atHome");
-      const client = sdk.createAtHomeClient(
+      const { rootKey } = await registry.createIdentity("external@home");
+      const client = sdk.createHomeClient(
         "http://at-home.test",
         createFetchFromApp(app),
       );
       const seenDrafts: unknown[] = [];
 
       const signer = sdk.createExternalMutationSigner({
-        identityId: "external@atHome",
+        identityId: "external@home",
         keyId: rootKey.id,
         nonce: () => "external-signer-nonce",
         async signDraft(draft) {
@@ -392,7 +387,7 @@ describe("sdk hardening", () => {
       });
 
       const response = await client.addService(
-        "external@atHome",
+        "external@home",
         {
           id: "agent@external",
           type: "agent",
@@ -404,10 +399,10 @@ describe("sdk hardening", () => {
       expect(response.ok).toBe(true);
       expect(seenDrafts).toHaveLength(1);
       expect(seenDrafts[0]).toMatchObject({
-        issuer: "external@atHome",
+        issuer: "external@home",
         signatureKeyId: rootKey.id,
         method: "POST",
-        path: "/identities/external%40atHome/services",
+        path: "/identities/external%40home/services",
         nonce: "external-signer-nonce",
       });
     } finally {
@@ -423,18 +418,18 @@ describe("sdk hardening", () => {
 
     try {
       await app.ready();
-      const { rootKey } = await registry.createIdentity("rotate@atHome");
-      const client = sdk.createAtHomeClient(
+      const { rootKey } = await registry.createIdentity("rotate@home");
+      const client = sdk.createHomeClient(
         "http://at-home.test",
         createFetchFromApp(app),
       );
       const signer = sdk.createInMemoryMutationSigner({
-        identityId: "rotate@atHome",
+        identityId: "rotate@home",
         keyId: rootKey.id,
         privateKey: rootKey.privateKey,
       });
 
-      const rotation = await client.rotateRootKey("rotate@atHome", signer);
+      const rotation = await client.rotateRootKey("rotate@home", signer);
 
       expect(rotation.ok).toBe(true);
       expect(rotation.custody.privateKeyExported).toBe(false);
@@ -452,7 +447,7 @@ describe("sdk hardening", () => {
 
       await expect(
         client.addService(
-          "rotate@atHome",
+          "rotate@home",
           {
             id: "agent@rotate",
             type: "agent",
@@ -474,32 +469,32 @@ describe("sdk hardening", () => {
 
     try {
       await app.ready();
-      const { rootKey } = await registry.createIdentity("alice@atHome");
-      await registry.registerAgent("alice@atHome", {
+      const { rootKey } = await registry.createIdentity("alice@home");
+      await registry.registerAgent("alice@home", {
         id: "assistant@alice",
         allowedCapabilities: ["profile:read", "email:draft"],
         deniedCapabilities: [],
       });
 
-      const token = await registry.issueCapabilityToken("alice@atHome", {
+      const token = await registry.issueCapabilityToken("alice@home", {
         subject: "assistant@alice",
         permissions: ["email:draft"],
         ttlSeconds: 3600,
       });
 
-      const client = sdk.createAtHomeClient(
+      const client = sdk.createHomeClient(
         "http://at-home.test",
         createFetchFromApp(app),
       );
 
       const signer = sdk.createInMemoryMutationSigner({
-        identityId: "alice@atHome",
+        identityId: "alice@home",
         keyId: rootKey.id,
         privateKey: rootKey.privateKey,
       });
 
       const revoke = await client.revokeCapabilityToken(
-        "alice@atHome",
+        "alice@home",
         token.id,
         signer,
       );
@@ -517,18 +512,18 @@ describe("sdk hardening", () => {
     try {
       await app.ready();
       const bootstrapKey = generateEd25519KeyPair();
-      const client = sdk.createAtHomeClient(
+      const client = sdk.createHomeClient(
         "http://at-home.test",
         createFetchFromApp(app),
       );
       const signer = sdk.createInMemoryMutationSigner({
-        identityId: "namespace@atHome",
+        identityId: "namespace@home",
         privateKey: bootstrapKey.privateKey,
       });
 
       const reserved = await sdk.reserveNamespace(
         client,
-        "namespace@atHome",
+        "namespace@home",
         signer,
       );
       expect(reserved.ok).toBe(true);
@@ -538,18 +533,18 @@ describe("sdk hardening", () => {
         ),
       ).toMatchObject({ value: "reserved" });
 
-      const privateRecord = await store.readPrivateRecord("namespace@atHome");
+      const privateRecord = await store.readPrivateRecord("namespace@home");
       expect(privateRecord?.keys[reserved.rootKeyId]?.privateKey).toBeTypeOf(
         "string",
       );
       const rootSigner = sdk.createInMemoryMutationSigner({
-        identityId: "namespace@atHome",
+        identityId: "namespace@home",
         keyId: reserved.rootKeyId,
         privateKey: privateRecord?.keys[reserved.rootKeyId]?.privateKey ?? "",
       });
 
       const suspended = await client.suspendNamespace(
-        "namespace@atHome",
+        "namespace@home",
         { reason: "abuse review" },
         rootSigner,
       );
@@ -561,7 +556,7 @@ describe("sdk hardening", () => {
 
       const restored = await sdk.restoreNamespace(
         client,
-        "namespace@atHome",
+        "namespace@home",
         { reason: "review complete" },
         rootSigner,
       );
@@ -573,19 +568,19 @@ describe("sdk hardening", () => {
 
       const transferred = await sdk.transferNamespace(
         client,
-        "namespace@atHome",
+        "namespace@home",
         { reason: "custody migration" },
         rootSigner,
       );
       expect(transferred.ok).toBe(true);
       expect(transferred.rootKeyId).toBe(transferred.manifest.signatureKeyId);
       const postTransferRecord =
-        await store.readPrivateRecord("namespace@atHome");
+        await store.readPrivateRecord("namespace@home");
       expect(
         postTransferRecord?.keys[transferred.rootKeyId]?.privateKey,
       ).toBeTypeOf("string");
       const recoveredSigner = sdk.createInMemoryMutationSigner({
-        identityId: "namespace@atHome",
+        identityId: "namespace@home",
         keyId: transferred.rootKeyId,
         privateKey:
           postTransferRecord?.keys[transferred.rootKeyId]?.privateKey ?? "",
@@ -593,7 +588,7 @@ describe("sdk hardening", () => {
 
       const recovered = await sdk.recoverNamespace(
         client,
-        "namespace@atHome",
+        "namespace@home",
         { reason: "key recovery drill" },
         recoveredSigner,
       );
@@ -612,25 +607,25 @@ describe("sdk hardening", () => {
 
     try {
       await app.ready();
-      await registry.createIdentity("request@atHome");
-      const agent = await registry.registerAgent("request@atHome", {
+      await registry.createIdentity("request@home");
+      const agent = await registry.registerAgent("request@home", {
         id: "assistant@request",
         allowedCapabilities: ["email:draft"],
         deniedCapabilities: [],
       });
-      const token = await registry.issueCapabilityToken("request@atHome", {
+      const token = await registry.issueCapabilityToken("request@home", {
         subject: "assistant@request",
         permissions: ["email:draft"],
         audience: "agent@request",
         ttlSeconds: 3600,
       });
-      const client = sdk.createAtHomeClient(
+      const client = sdk.createHomeClient(
         "http://at-home.test",
         createFetchFromApp(app),
       );
       const signer = sdk.createInMemoryRequestSigner({
         actor: agent.agent.id,
-        issuer: "request@atHome",
+        issuer: "request@home",
         signatureKeyId: agent.agentKey.id,
         privateKey: agent.agentKey.privateKey,
       });
@@ -652,7 +647,7 @@ describe("sdk hardening", () => {
       expect(agent.agentKey.privateKey).toBeTypeOf("string");
       expect(signed).toMatchObject({
         actor: "assistant@request",
-        issuer: "request@atHome",
+        issuer: "request@home",
         signatureKeyId: "assistant@request#agent",
         method: "POST",
         path: "/emails/draft",
@@ -671,14 +666,14 @@ describe("sdk hardening", () => {
 
     try {
       await app.ready();
-      await registry.createIdentity("external-request@atHome");
-      const agent = await registry.registerAgent("external-request@atHome", {
+      await registry.createIdentity("external-request@home");
+      const agent = await registry.registerAgent("external-request@home", {
         id: "assistant@external-request",
         allowedCapabilities: ["email:draft"],
         deniedCapabilities: [],
       });
       const token = await registry.issueCapabilityToken(
-        "external-request@atHome",
+        "external-request@home",
         {
           subject: "assistant@external-request",
           permissions: ["email:draft"],
@@ -686,14 +681,14 @@ describe("sdk hardening", () => {
           ttlSeconds: 3600,
         },
       );
-      const client = sdk.createAtHomeClient(
+      const client = sdk.createHomeClient(
         "http://at-home.test",
         createFetchFromApp(app),
       );
       const seenDrafts: unknown[] = [];
       const signer = sdk.createExternalRequestSigner({
         actor: agent.agent.id,
-        issuer: "external-request@atHome",
+        issuer: "external-request@home",
         signatureKeyId: agent.agentKey.id,
         nonce: () => "external-request-nonce",
         async signDraft(draft) {
@@ -718,7 +713,7 @@ describe("sdk hardening", () => {
       expect(seenDrafts).toHaveLength(1);
       expect(seenDrafts[0]).toMatchObject({
         actor: "assistant@external-request",
-        issuer: "external-request@atHome",
+        issuer: "external-request@home",
         signatureKeyId: "assistant@external-request#agent",
         method: "POST",
         path: "/emails/draft",

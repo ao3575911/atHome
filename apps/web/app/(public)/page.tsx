@@ -7,7 +7,7 @@ import {
 } from "@/components/marketing/sections";
 import { PageShell } from "@/components/layout/site-shell";
 
-export default function AtHomePage() {
+export default function HomePage() {
   return (
     <PageShell>
       <main>

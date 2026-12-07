@@ -13,7 +13,7 @@ const show = (label: string, o: { ok: boolean; code?: string | undefined }) =>
   );
 
 const registry = new IdentityRegistry(new SQLiteRegistryBackend(":memory:"));
-const id = "krav@atHome";
+const id = "krav@home";
 const body = { subject: "Hello", message: "Draft this email." };
 
 step("1. Create a root identity");
