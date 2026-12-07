@@ -888,6 +888,12 @@ export function buildApp(
     app.post(
       "/identities/:id/mco/authorize",
       {
+        config: {
+          rateLimit: {
+            max: 60,
+            timeWindow: "1 minute",
+          },
+        },
         schema: {
           params: identityParams,
           body: mcoAuthorizeBodySchema,
